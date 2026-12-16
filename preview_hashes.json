@@ -5,6 +5,7 @@
   ".audit/rc/holdings.csv": "4039fe9a880a8ded641e1995b61dc2ce869c755659653519c246707b8208e3d2",
   ".audit/rc/holdings.parquet": "17d9ac2360388a0068354c5a2f99ffc77af101a2ff9d5e21e1a5402956107174",
   "config/archive_checks.json": "1ce30f2f2cd43179c15ae0508134baa221b9334d4840c35073b1dcfc028acd34",
+  "config/benchmark.json": "0947f41116cb2a31a16da5afa6c1bd9e68390e5ef9a1c224d6cee33953f81825",
   "config/direct_growth.csv": "eb898d071ab979f4f52e6b77e7639e9a980947992986cf55d294f280aa126e11",
   "data/external/derived/caps.parquet": "acd76f7abf50b2fb78fd4fc4b23326b210bef47ada457789cada2e3a9e45c2cd",
   "data/external/derived/nav.parquet": "022015e96e9a7c6fdd07861539d42f19f6bbb9afd21f8556b5d808aef97c33f4",

@@ -54,14 +54,14 @@ def main():
         if private:
             if json.loads(Path("private_research.json").read_text()) != {"mode":"research"}:
                 raise ValueError("Unexpected mode")
-            required = {"config/direct_growth.csv", "config/archive_checks.json"}
+            required = {"config/direct_growth.csv", "config/archive_checks.json", "config/benchmark.json"}
             required.update(".audit/rc/" + name for name in (
                 "dataset_manifest.json", "holdings.csv", "holdings.parquet", "fund_summary.csv", "fund_summary.parquet"))
             required.update("data/external/derived/" + name for name in (
                 "sources.json", "caps.parquet", "schemes.parquet", "nav.parquet", "proxy.parquet"))
             if set(pins) != required:
                 raise ValueError("Incomplete pin list")
-        if Path("config/benchmark.json").exists():
+        if not private and (Path("config/benchmark.json").exists() or "config/benchmark.json" in pins):
             raise ValueError("Unapproved benchmark")
         for name, expected in pins.items():
             path = Path(name)

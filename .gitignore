@@ -35,3 +35,4 @@ config/
 !/data/external/derived/nav.parquet
 !/data/external/derived/proxy.parquet
 !/data/external/derived/schemes.parquet
+!/config/benchmark.json

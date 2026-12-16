@@ -185,7 +185,7 @@ elif market:
     if page=="Performance":
         c1,c2,c3 = st.columns(3)
         choices = ["2025-11-03","2025-12-31","2026-09-30"]
-        start = c1.selectbox("Start",choices,index=choices.index(start))
+        start = c1.selectbox("Start",choices,index=choices.index(start),key="performance_start")
         monthly = c2.selectbox("Cash flow", [False,True],index=int(monthly),format_func=lambda v:"Monthly SIP" if v else "Lump sum")
         rf = c3.number_input("Annual risk-free assumption (%)",0.,30.,rf,0.25)
         st.session_state.update(start=start,monthly=monthly,rf=rf)
