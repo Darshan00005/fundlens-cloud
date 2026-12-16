@@ -1,0 +1,103 @@
+[
+  {
+    "fund": "Parag Parikh Flexi Cap Fund",
+    "listing": "https://amc.ppfas.com/downloads/portfolio-disclosure/",
+    "file": "PPFAS_Monthly_Portfolio_Report_November_30_2026.xls",
+    "local_sha256": "594e5715d8843da3c83858d000e527f3b80ea4e959d2ace5681358454303e2cb",
+    "evidence": "Identical archived bytes",
+    "url": "https://amc.ppfas.com/downloads/portfolio-disclosure/2026/PPFAS_Monthly_Portfolio_Report_November_30_2026.xls",
+    "retrieved": "2026-12-16T06:15:14.313568+00:00",
+    "sha256": "594e5715d8843da3c83858d000e527f3b80ea4e959d2ace5681358454303e2cb",
+    "sheet": "PPFCF"
+  },
+  {
+    "fund": "HDFC Flexi Cap Fund",
+    "listing": "https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio",
+    "file": "Monthly HDFC Flexi Cap Fund - 30 November 2026.xlsx",
+    "local_sha256": "4b069044f70aa8b0a9cf3b6fdeda5be9e09b16d3cc8e0109ca9c2fe93b28fdce",
+    "evidence": "Identical archived bytes",
+    "url": "https://files.hdfcfund.com/s3fs-public/2026-12/Monthly%20HDFC%20Flexi%20Cap%20Fund%20-%2030%20November%202026.xlsx",
+    "retrieved": "2026-12-16T09:09:22.416690+00:00",
+    "sha256": "4b069044f70aa8b0a9cf3b6fdeda5be9e09b16d3cc8e0109ca9c2fe93b28fdce",
+    "sheet": "HDFCEQ"
+  },
+  {
+    "fund": "Kotak Flexicap Fund",
+    "listing": "https://www.kotakmf.com/Information/forms-and-downloads",
+    "file": "Kotak flexi cap fund.xlsx",
+    "local_sha256": "b696f2c5b382d4fdf9bee890190946067cf7934ceef8f50ab6b4e10b684f4755",
+    "evidence": "Pending"
+  },
+  {
+    "fund": "ICICI Prudential Large Cap Fund",
+    "listing": "https://www.icicipruamc.com/media-center/downloads?currentTabFilter=Disclosures&&subCatTabFilter=MonthlyPortfolioDisclosures",
+    "file": "ICICI Prudential Large Cap Fund.xlsx",
+    "local_sha256": "c4eb64b7623ed9dd39c4d9dd4ae41ce7db5cafca175511cf26fc9f4754414be4",
+    "evidence": "Identical archived bytes",
+    "url": "https://www.icicipruamc.com/blob/downloads/Files/Monthly%20Portfolio%20Disclosures/2026/Nov/Monthly-Portfolio-Disclosure-November-2026.zip",
+    "retrieved": "2026-12-16T09:11:13.503013+00:00",
+    "sha256": "fb7c0a12e5245b823bd44dc1cb2ea82891be45fb37e80597ddce0842f24b4428",
+    "sheet": "BLUECHIP",
+    "member": "ICICI Prudential Large Cap Fund.xlsx"
+  },
+  {
+    "fund": "SBI Large Cap Fund",
+    "listing": "https://www.sbimf.com/portfolios",
+    "file": "SBI Large cap fund.xlsx",
+    "local_sha256": "ddc8c8c80190de7c2fc4950b5e7b21f668f9d5649e0c8815776c9732d1d25866",
+    "evidence": "Worksheet values only",
+    "url": "https://www.sbimf.com/docs/default-source/scheme-portfolios/all-schemes-monthly-portfolio---as-on-30th-november-2026178a56e5-b4b8-4f5f-9e4d-94d0d77aaa7c.xlsx",
+    "retrieved": "2026-12-16T09:08:08.929724+00:00",
+    "sha256": "e74692389993e25d1e31a545dcaf421d6c31b6f941ed547efbc30268a0bfba32",
+    "sheet": "SBLUECHIP",
+    "rows": 223
+  },
+  {
+    "fund": "Kotak Nifty Alpha 50 Index Fund",
+    "listing": "https://www.kotakmf.com/Information/forms-and-downloads",
+    "file": "Kotak Nifty Alpha 50 Index Fund.xlsx",
+    "local_sha256": "ea4f759cc1ee2596e013673ca4b9e3278de560c2bb1d616f4f0cba2a8190dced",
+    "evidence": "Pending"
+  },
+  {
+    "fund": "Motilal Oswal Midcap Fund",
+    "listing": "https://www.motilaloswalmf.com/downloads/scheme-portfolio-details",
+    "file": "Motilal Oswal Mid Cap fund.xlsx",
+    "local_sha256": "d7f918e712cf66d53cda4c73b90812c69b4fb05b255d692ebb56435c35357901",
+    "evidence": "Pending"
+  },
+  {
+    "fund": "HDFC Mid Cap Fund",
+    "listing": "https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio",
+    "file": "Monthly HDFC Mid Cap Fund - 30 November 2026.xlsx",
+    "local_sha256": "5ed7e8c5f3767b27deff7acca8fd9183feb9c5ca6691e950066ed6804e0daa88",
+    "evidence": "Identical archived bytes",
+    "url": "https://files.hdfcfund.com/s3fs-public/2026-12/Monthly%20HDFC%20Mid%20Cap%20Fund%20-%2030%20November%202026.xlsx",
+    "retrieved": "2026-12-16T09:09:26.227167+00:00",
+    "sha256": "5ed7e8c5f3767b27deff7acca8fd9183feb9c5ca6691e950066ed6804e0daa88",
+    "sheet": "MIDCAP"
+  },
+  {
+    "fund": "Nippon India Small Cap Fund",
+    "listing": "https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures",
+    "file": "Nippon India Small Cap fund.xlsx",
+    "local_sha256": "b0b0788259e8b035ba6353f3abcf4c204b05fc91c15a2447af0863578439d600",
+    "evidence": "Worksheet values only",
+    "url": "https://mf.nipponindiaim.com/InvestorServices/FactsheetsDocuments/NIMF-MONTHLY-PORTFOLIO-30-Nov-26.xls",
+    "retrieved": "2026-12-16T06:15:15.324508+00:00",
+    "sha256": "e4fc699a8906e47b45cca411ddaa19c0be43763f4f3fa8d70da43bb4280f194b",
+    "sheet": "SC",
+    "rows": 334
+  },
+  {
+    "fund": "Quant Small Cap Fund",
+    "listing": "https://quantmutual.com/statutory-disclosures",
+    "file": "quant_Small_Cap_Fund_30_Nov_2026.xlsx",
+    "local_sha256": "e74b60ad7afd03acdd890c66e49ae1779cb011cb8b2b6a5777845b4ff60d2494",
+    "evidence": "Identical archived bytes",
+    "url": "https://quantmutual.com/Admin/disclouser/quant_Small_Cap_Fund_30_Nov_2026.xlsx",
+    "retrieved": "2026-12-16T06:17:10.102158+00:00",
+    "sha256": "e74b60ad7afd03acdd890c66e49ae1779cb011cb8b2b6a5777845b4ff60d2494",
+    "sheet": "quant_Small_Cap_Fund"
+  }
+]

@@ -1,0 +1,370 @@
+{
+  "dataset_name": "fundlens_holdings",
+  "dataset_version": "2026-11-30.4039fe9a88-rc",
+  "release_type": "release_candidate",
+  "provenance_complete": false,
+  "portfolio_date": "2026-11-30",
+  "generated_at": "2026-12-16T06:06:42+00:00",
+  "code_version": "acd187772a3bedf1ccd3cf9f0f03f2c41a62c7f4+uncommitted-src-changes",
+  "fund_count": 10,
+  "row_count": 951,
+  "unique_valid_isin_count": 576,
+  "validation": {
+    "overall_status": "PASS_WITH_WARNINGS",
+    "errors": 0,
+    "warnings": 8,
+    "info": 41,
+    "warnings_acknowledged": true,
+    "acknowledged_warnings": [
+      {
+        "rule": "weight_value_mismatch",
+        "fund_name": "HDFC Flexi Cap Fund",
+        "source_file": "Monthly HDFC Flexi Cap Fund - 30 November 2026.xlsx",
+        "source_sheet": "HDFCEQ",
+        "source_row": 118,
+        "security_name": "Net Current Assets",
+        "isin": null,
+        "observed": -0.11,
+        "message": "Reported weight differs from calculated weight by -0.0164 pp (tolerance 0.011 pp)"
+      },
+      {
+        "rule": "weight_value_mismatch",
+        "fund_name": "HDFC Mid Cap Fund",
+        "source_file": "Monthly HDFC Mid Cap Fund - 30 November 2026.xlsx",
+        "source_sheet": "MIDCAP",
+        "source_row": 94,
+        "security_name": "Net Current Assets",
+        "isin": null,
+        "observed": -0.06,
+        "message": "Reported weight differs from calculated weight by -0.0149 pp (tolerance 0.011 pp)"
+      },
+      {
+        "rule": "weight_nonnumeric_marker",
+        "fund_name": "ICICI Prudential Large Cap Fund",
+        "source_file": "ICICI Prudential Large Cap Fund.xlsx",
+        "source_sheet": "BLUECHIP",
+        "source_row": 83,
+        "security_name": "Interglobe Aviation Ltd. (Covered Call) $$",
+        "isin": null,
+        "observed": "^",
+        "message": "Weight disclosed as a nonnumeric marker; preserved without a numeric weight"
+      },
+      {
+        "rule": "weight_nonnumeric_marker",
+        "fund_name": "ICICI Prudential Large Cap Fund",
+        "source_file": "ICICI Prudential Large Cap Fund.xlsx",
+        "source_sheet": "BLUECHIP",
+        "source_row": 84,
+        "security_name": "Hindustan Unilever Ltd. (Covered Call) $$",
+        "isin": null,
+        "observed": "^",
+        "message": "Weight disclosed as a nonnumeric marker; preserved without a numeric weight"
+      },
+      {
+        "rule": "weight_value_mismatch",
+        "fund_name": "Kotak Flexicap Fund",
+        "source_file": "Kotak flexi cap fund.xlsx",
+        "source_sheet": "SEF",
+        "source_row": 71,
+        "security_name": "Net Current Assets/(Liabilities)",
+        "isin": null,
+        "observed": 0.13,
+        "message": "Reported weight differs from calculated weight by -0.0314 pp (tolerance 0.011 pp)"
+      },
+      {
+        "rule": "weight_value_mismatch",
+        "fund_name": "Kotak Nifty Alpha 50 Index Fund",
+        "source_file": "Kotak Nifty Alpha 50 Index Fund.xlsx",
+        "source_sheet": "A50",
+        "source_row": 60,
+        "security_name": "Net Current Assets/(Liabilities)",
+        "isin": null,
+        "observed": -0.45,
+        "message": "Reported weight differs from calculated weight by +0.0123 pp (tolerance 0.011 pp)"
+      },
+      {
+        "rule": "isin_invalid",
+        "fund_name": "Quant Small Cap Fund",
+        "source_file": "quant_Small_Cap_Fund_30_Nov_2026.xlsx",
+        "source_sheet": "quant_Small_Cap_Fund",
+        "source_row": 180,
+        "security_name": "TREPS 01-Dec-2026 DEPO 10",
+        "isin": "INCBLO011226",
+        "observed": "INCBLO011226",
+        "message": "Source identifier fails ISIN checksum validation; retained unchanged"
+      },
+      {
+        "rule": "weight_nonnumeric_marker",
+        "fund_name": "SBI Large Cap Fund",
+        "source_file": "SBI Large cap fund.xlsx",
+        "source_sheet": "SBLUECHIP",
+        "source_row": 66,
+        "security_name": "Vedanta Ltd.",
+        "isin": "INE205A01025",
+        "observed": "#",
+        "message": "Weight disclosed as a nonnumeric marker; preserved without a numeric weight"
+      }
+    ],
+    "reconciliation": {
+      "ICICI Prudential Large Cap Fund": "PASS",
+      "Kotak Flexicap Fund": "PASS",
+      "Kotak Nifty Alpha 50 Index Fund": "PASS",
+      "HDFC Flexi Cap Fund": "PASS",
+      "HDFC Mid Cap Fund": "PASS",
+      "Motilal Oswal Midcap Fund": "PASS",
+      "Nippon India Small Cap Fund": "PASS",
+      "Parag Parikh Flexi Cap Fund": "PASS",
+      "Quant Small Cap Fund": "PASS",
+      "SBI Large Cap Fund": "PASS"
+    }
+  },
+  "sources": [
+    {
+      "fund_name": "ICICI Prudential Large Cap Fund",
+      "amc": "ICICI Prudential Mutual Fund",
+      "ingested_file": "ICICI Prudential Large Cap Fund.xlsx",
+      "ingested_sha256": "c4eb64b7623ed9dd39c4d9dd4ae41ce7db5cafca175511cf26fc9f4754414be4",
+      "registry_filename": "ICICI Prudential Large Cap Fund.xlsx",
+      "registered_file_sha256": "c4eb64b7623ed9dd39c4d9dd4ae41ce7db5cafca175511cf26fc9f4754414be4",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.icicipruamc.com/media-center/downloads?currentTabFilter=Disclosures&&subCatTabFilter=MonthlyPortfolioDisclosures",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "Kotak Flexicap Fund",
+      "amc": "Kotak Mutual Fund",
+      "ingested_file": "Kotak flexi cap fund.xlsx",
+      "ingested_sha256": "b696f2c5b382d4fdf9bee890190946067cf7934ceef8f50ab6b4e10b684f4755",
+      "registry_filename": "Kotak flexi cap fund.xlsx",
+      "registered_file_sha256": "b696f2c5b382d4fdf9bee890190946067cf7934ceef8f50ab6b4e10b684f4755",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.kotakmf.com/Information/forms-and-downloads",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "Kotak Nifty Alpha 50 Index Fund",
+      "amc": "Kotak Mutual Fund",
+      "ingested_file": "Kotak Nifty Alpha 50 Index Fund.xlsx",
+      "ingested_sha256": "ea4f759cc1ee2596e013673ca4b9e3278de560c2bb1d616f4f0cba2a8190dced",
+      "registry_filename": "Kotak Nifty Alpha 50 Index Fund.xlsx",
+      "registered_file_sha256": "ea4f759cc1ee2596e013673ca4b9e3278de560c2bb1d616f4f0cba2a8190dced",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.kotakmf.com/Information/forms-and-downloads",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "HDFC Flexi Cap Fund",
+      "amc": "HDFC Mutual Fund",
+      "ingested_file": "Monthly HDFC Flexi Cap Fund - 30 November 2026.xlsx",
+      "ingested_sha256": "4b069044f70aa8b0a9cf3b6fdeda5be9e09b16d3cc8e0109ca9c2fe93b28fdce",
+      "registry_filename": "Monthly HDFC Flexi Cap Fund - 30 November 2026.xlsx",
+      "registered_file_sha256": "4b069044f70aa8b0a9cf3b6fdeda5be9e09b16d3cc8e0109ca9c2fe93b28fdce",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "HDFC Mid Cap Fund",
+      "amc": "HDFC Mutual Fund",
+      "ingested_file": "Monthly HDFC Mid Cap Fund - 30 November 2026.xlsx",
+      "ingested_sha256": "5ed7e8c5f3767b27deff7acca8fd9183feb9c5ca6691e950066ed6804e0daa88",
+      "registry_filename": "Monthly HDFC Mid Cap Fund - 30 November 2026.xlsx",
+      "registered_file_sha256": "5ed7e8c5f3767b27deff7acca8fd9183feb9c5ca6691e950066ed6804e0daa88",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "Motilal Oswal Midcap Fund",
+      "amc": "Motilal Oswal Mutual Fund",
+      "ingested_file": "Motilal Oswal Mid Cap fund.xlsx",
+      "ingested_sha256": "d7f918e712cf66d53cda4c73b90812c69b4fb05b255d692ebb56435c35357901",
+      "registry_filename": "Motilal Oswal Mid Cap fund.xlsx",
+      "registered_file_sha256": "d7f918e712cf66d53cda4c73b90812c69b4fb05b255d692ebb56435c35357901",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.motilaloswalmf.com/downloads/scheme-portfolio-details",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "Nippon India Small Cap Fund",
+      "amc": "Nippon India Mutual Fund",
+      "ingested_file": "Nippon India Small Cap fund.xlsx",
+      "ingested_sha256": "b0b0788259e8b035ba6353f3abcf4c204b05fc91c15a2447af0863578439d600",
+      "registry_filename": "Nippon India Small Cap fund.xlsx",
+      "registered_file_sha256": "b0b0788259e8b035ba6353f3abcf4c204b05fc91c15a2447af0863578439d600",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "Parag Parikh Flexi Cap Fund",
+      "amc": "PPFAS Mutual Fund",
+      "ingested_file": "PPFAS Flexi Cap fund.xlsx",
+      "ingested_sha256": "208baf3d46d14c3dda5878faafa593bc063b8e771012d2c539b9b58d337ccd72",
+      "registry_filename": "PPFAS_Monthly_Portfolio_Report_November_30_2026.xls",
+      "registered_file_sha256": "594e5715d8843da3c83858d000e527f3b80ea4e959d2ace5681358454303e2cb",
+      "source_identity": "sheet_content_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://amc.ppfas.com/downloads/portfolio-disclosure/",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "Quant Small Cap Fund",
+      "amc": "Quant Mutual Fund",
+      "ingested_file": "quant_Small_Cap_Fund_30_Nov_2026.xlsx",
+      "ingested_sha256": "e74b60ad7afd03acdd890c66e49ae1779cb011cb8b2b6a5777845b4ff60d2494",
+      "registry_filename": "quant_Small_Cap_Fund_30_Nov_2026.xlsx",
+      "registered_file_sha256": "e74b60ad7afd03acdd890c66e49ae1779cb011cb8b2b6a5777845b4ff60d2494",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://quantmutual.com/statutory-disclosures",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    },
+    {
+      "fund_name": "SBI Large Cap Fund",
+      "amc": "SBI Mutual Fund",
+      "ingested_file": "SBI Large cap fund.xlsx",
+      "ingested_sha256": "ddc8c8c80190de7c2fc4950b5e7b21f668f9d5649e0c8815776c9732d1d25866",
+      "registry_filename": "SBI Large cap fund.xlsx",
+      "registered_file_sha256": "ddc8c8c80190de7c2fc4950b5e7b21f668f9d5649e0c8815776c9732d1d25866",
+      "source_identity": "sha256_match",
+      "disclosure_date": "2026-11-30",
+      "download_date": "2026-12-14",
+      "source_url": "https://www.sbimf.com/portfolios",
+      "source_url_status": "recorded",
+      "source_url_kind": "landing_page",
+      "verified_by": null,
+      "provenance_complete": false
+    }
+  ],
+  "unresolved_provenance_warnings": [
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "ICICI Prudential Large Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "Kotak Flexicap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "Kotak Nifty Alpha 50 Index Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "HDFC Flexi Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "HDFC Mid Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "Motilal Oswal Midcap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "Nippon India Small Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "Parag Parikh Flexi Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "Quant Small Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    },
+    {
+      "severity": "WARNING",
+      "code": "origin_unverified",
+      "fund_name": "SBI Large Cap Fund",
+      "message": "Missing reviewed archive SHA-256 or reviewer"
+    }
+  ],
+  "outputs": {
+    "holdings.csv": {
+      "sha256": "4039fe9a880a8ded641e1995b61dc2ce869c755659653519c246707b8208e3d2",
+      "bytes": 520891,
+      "rows": 951
+    },
+    "holdings.parquet": {
+      "sha256": "17d9ac2360388a0068354c5a2f99ffc77af101a2ff9d5e21e1a5402956107174",
+      "bytes": 90566,
+      "rows": 951
+    },
+    "fund_summary.csv": {
+      "sha256": "d98c7dc0e8765c3fb9a1f41cdd0edace2e821f16105d48bbf20903b22f919ea3",
+      "bytes": 5011,
+      "rows": 10
+    },
+    "fund_summary.parquet": {
+      "sha256": "0222eed7fe98a90fd8fde47ddb002d8658c797cd89290e42b44f9125a08cb92c",
+      "bytes": 23445,
+      "rows": 10
+    }
+  },
+  "excluded_inputs": "Only top-level data/raw/*.xlsx registered in data/raw/sources.csv; demo/experimental workbooks are rejected.",
+  "registry_sha256": "29717b268e8347427e72f91c6e4920ae9cca92fc81c2b2bae2c2e37151f66f87",
+  "overrides_sha256": "ada6f61b2aa32d8a6cf7584f1c63848d7ffee796dec92256b7e4900e9d9e28dd"
+}

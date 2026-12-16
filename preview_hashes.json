@@ -4,7 +4,6 @@
   ".audit/rc/fund_summary.parquet": "0222eed7fe98a90fd8fde47ddb002d8658c797cd89290e42b44f9125a08cb92c",
   ".audit/rc/holdings.csv": "4039fe9a880a8ded641e1995b61dc2ce869c755659653519c246707b8208e3d2",
   ".audit/rc/holdings.parquet": "17d9ac2360388a0068354c5a2f99ffc77af101a2ff9d5e21e1a5402956107174",
-  "amfi/sources.json": "cd51cc3e1f6d6fe49d047cf45e3bcff1e754c0e9eeb97fb7cb687e98b871cf03",
   "config/archive_checks.json": "1ce30f2f2cd43179c15ae0508134baa221b9334d4840c35073b1dcfc028acd34",
   "config/direct_growth.csv": "eb898d071ab979f4f52e6b77e7639e9a980947992986cf55d294f280aa126e11",
   "data/external/derived/caps.parquet": "acd76f7abf50b2fb78fd4fc4b23326b210bef47ada457789cada2e3a9e45c2cd",

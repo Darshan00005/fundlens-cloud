@@ -1,14 +1,18 @@
 # FundLens AI | Private research preview
 
-**Private AMFI build** opens the actual ten-scheme NAV simulation. It includes only amfi/nav.parquet, amfi/proxy.parquet and amfi/sources.json beyond the standard file list. The comparator is the Axis index fund NAV. Source records link to 13 AMFI monthly reports. No AMC holdings or index levels are provided. Fund allocations, performance, risk and fund shocks use the real scheme list. Switch to illustrative baskets to explore example stock overlap. Use the research PC for actual holdings. Keep the repository and app private. Authorization for this private build does not clear public distribution.
+**Full private research build** opens the same app.py as the local research PC with the ten funds, signed holdings, size classifications, NAV history and offline tools. The private preview banner remains. The Axis fund NAV comparator is included. The separate Nifty 500 TRI period extract stays local. No local server or account key is required. The full package selects research mode automatically. Leave the preview mode override unset. A missing or modified input locks the dashboard.
+
+This build contains sensitive research files. Keep the GitHub repository and Streamlit app private. Confirm the app sharing setting is **Only specific people can view this app**. No public distribution or invitation is approved. Three source comparisons remain pending and eight validation warnings remain visible. Production release still requires the existing review process.
+
+**Separate AMFI-only build** opens the actual ten-scheme NAV simulation. It includes only amfi/nav.parquet, amfi/proxy.parquet and amfi/sources.json beyond the standard file list. The comparator is the Axis index fund NAV. Source records link to 13 AMFI monthly reports. No AMC holdings or index levels are provided. Fund allocations, performance, risk and fund shocks use the real scheme list. Switch to illustrative baskets to explore example stock overlap. Use the research PC for actual holdings. Keep the repository and app private. Authorization for this private build does not clear public distribution.
 
 **Standard ZIP** — code-only preview. The default opens Overview with seven interactive views. Four example baskets use X, Y and Z from overlap exercises. Group, size and geography are illustrative. Performance starts flat and compounds the selected change over 2001 weekdays with a multiplicative midyear shock. The model calendar has no historical prices. Copilot runs offline. Downloaded demo reports describe the assumptions. Production publication remains blocked by the source review gate. No dataset, key or paid service is needed to open the preview.
 
-## Open the real data on the research PC
+## Local alternative for the demo and AMFI-only builds
 
 Start FundLens.cmd from the original Windows project if the local server is stopped. The sidebar link opens http://127.0.0.1:8501/ in a separate tab on the computer running the browser. Use it only on the research PC with FundLens running on that port. It sends no datasets to the cloud and gives other viewers no access to this PC. The launcher is local only.
 
-## Prepare a clean private repository
+## Prepare a clean private repository for the standard data-free ZIP
 
 Do not push the development repository, even to a private remote. It tracks original workbooks in Git history. Do not fork it or reuse its remote. The following commands are for the owner after approving the archive contents. Use GitHub CLI and Git in PowerShell from the development root. The ZIP includes this guide as README.md.
 
@@ -48,7 +52,7 @@ Confirm origin is the newly created private repository under the intended owner.
 2. Check the workspace's private app slot. [Streamlit permits one private app](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app) per workspace. If occupied, stop. Do not change any other app's visibility.
 3. Choose **Create app** and **Yup, I have an app**. Select the new private repository, branch **main**, and entry point **streamlit_app.py**. Under **Advanced settings**, choose **Python 3.12**. Leave secrets empty. No OpenAI key is needed. See [deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 4. Deploy only from the private repository. Apps from private repositories default to private. Immediately check **Share** and confirm **Only specific people can view this app**. Do not invite viewers. In a signed-out browser, confirm the dashboard is inaccessible. The preview label itself provides no access control.
-5. Expect **PRIVATE RESEARCH PREVIEW** and **Interactive demo** with seven sidebar views. Check build logs for dependency errors. Pause if privacy or repository ownership is uncertain. Never switch to public to resolve a quota or build problem.
+5. Expect **PRIVATE RESEARCH PREVIEW** with seven sidebar views. The standard ZIP shows **Interactive demo**. The full private build shows **Largest direct holdings**. Check build logs for dependency errors. Pause if privacy or repository ownership is uncertain. Never switch to public to resolve a quota or build problem.
 
 ## Runtime and data inventory
 
@@ -56,11 +60,11 @@ Community Cloud uses [Debian Linux and root dependency files](https://docs.strea
 
 | Mode | Required paths in addition to packaged code |
 |---|---|
-| amfi (private build default) | Two NAV files and provenance records under amfi/ with digest checks. |
+| amfi (NAV-only build default) | Two NAV files and provenance records under amfi/ with digest checks. |
 | demo (standard ZIP default, also accepts legacy methodology) | None. docs/methodology.md, .streamlit/config.toml and preview_hashes.json are included. |
 | holdings | config/archive_checks.json, config/direct_growth.csv and all five files in .audit/rc (dataset_manifest.json, holdings.csv, holdings.parquet, fund_summary.csv, fund_summary.parquet) |
-| research | All holdings files and data/external/derived (sources.json, caps.parquet, schemes.parquet, nav.parquet, proxy.parquet) |
+| research (full private build default) | private_research.json, all holdings files and data/external/derived (sources.json, caps.parquet, schemes.parquet, nav.parquet, proxy.parquet) |
 
-**The AMFI-only build relies on the project owner's stated authorization for private use.** Keep holdings and research modes local until the applicable AMC, AMFI, index and other rights holders permit cloud storage, processing and display to the intended audience. [AMFI terms](https://www.amfiindia.com/terms-of-use) limit permission to personal and non-commercial use. [NSE Indices](https://www.niftyindices.com/disclaimer) specifies licensing for index data. No blanket redistribution authorization was found for the original AMC files. A private GitHub repository still transfers material to another provider. Do not upload the datasets, original workbooks, historical Git tree, return extract, analyst report or evidence archive. The separate local config/benchmark.json is excluded in all cloud modes. The optional market bundle uses an explicitly labelled fund NAV comparator.
+The private research build relies on the owner's stated authorization for private use of the processed disclosures and AMFI data. That authorization has not been independently validated and does not establish public redistribution rights. Review [AMFI terms](https://www.amfiindia.com/terms-of-use) and [NSE Indices terms](https://www.niftyindices.com/disclaimer) before changing audience or scope. Keep the original source workbooks, development Git history, local benchmark extract, evidence archives, keys and secrets out of the deployment repository.
 
-Only after a separate rights review and owner approval for the exact files and audience, provision the reviewed inputs by an approved mechanism. The ZIP deliberately ignores these data paths. No ingestion or automatic retrieval happens at startup. Select the corresponding mode with the top-level setting `FUNDLENS_PREVIEW_MODE = "holdings"` or `FUNDLENS_PREVIEW_MODE = "research"` in the private app's settings and reboot. Do not put datasets into secrets. Missing or changed files block the configured financial mode. Never edit hashes to silence a mismatch. The digest list identifies the reviewed local snapshot, not a reviewer signature. New files require a fresh local review and rebuild. Keep the paid routing flag and credentials unset. Production publication still requires the separate existing publisher gates and reviewer evidence.
+No automatic acquisition occurs at startup. Do not put datasets into secrets. Keep paid routing and credentials unset. Digest pins detect changes to packaged inputs. They provide no reviewer signature. Review new data and rebuild from the original development workspace for every refresh.

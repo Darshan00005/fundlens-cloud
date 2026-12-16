@@ -1,0 +1,139 @@
+{
+  "inputs": {
+    "nav": {
+      "url": "https://www.amfiindia.com/spages/NAVAll.txt",
+      "retrieved": "2026-12-16T06:14:05.370107+00:00",
+      "sha256": "bb3a5c4ae6375d93e0c5a647102330348d65fef0a1a7f9f72d2f92564a19561e"
+    },
+    "schemes": {
+      "url": "https://portal.amfiindia.com/DownloadSchemeData_Po.aspx?mf=0",
+      "retrieved": "2026-12-16T06:14:13.248739+00:00",
+      "sha256": "d9c571552246dac7f30707dfb967be3c00acadbd43a663c34436c7c91ff204c8"
+    },
+    "startJan-2013": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Jan-2013&todt=31-Jan-2013",
+      "body": null,
+      "retrieved": "2026-12-16T06:17:24.461292+00:00",
+      "sha256": "cd7a39f69f8a8c4c8c6de36d6e71c8be1d01f8bdffe2c3e885d69b4130473438"
+    },
+    "startMay-2013": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=13-May-2013&todt=10-Jun-2013",
+      "body": null,
+      "retrieved": "2026-12-16T06:17:26.799031+00:00",
+      "sha256": "fda57aab0bc75976439a4de7bbbf8ce8d7c9a91e24a77e7957426276c7cdebb7"
+    },
+    "startFeb-2014": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=03-Feb-2014&todt=02-Mar-2014",
+      "body": null,
+      "retrieved": "2026-12-16T06:17:32.118008+00:00",
+      "sha256": "58ce3c7a5f787b15ce601f83f42933a409e8bf604d2f1541ebc21ccf6316ada5"
+    },
+    "startJul-2025": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=28-Jul-2025&todt=25-Aug-2025",
+      "body": null,
+      "retrieved": "2026-12-16T06:18:49.944325+00:00",
+      "sha256": "fe9a2fe9e17fee9c0755488a0c1874ccf1c9ccd93ee5d266f301518c0d896686"
+    },
+    "nav202511": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Nov-2025&todt=30-Nov-2025",
+      "retrieved": "2026-12-16T06:15:55.176474+00:00",
+      "sha256": "52fa79e0f96b26e1970f839ff04c1af1375d4fa8b30471ca62fe14613c3ac3ad"
+    },
+    "nav202512": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Dec-2025&todt=31-Dec-2025",
+      "retrieved": "2026-12-16T06:16:10.099679+00:00",
+      "sha256": "540b7303e6e332e25ee2d164c4ba99ebda585339c9a8705acec12a08cb85004d"
+    },
+    "nav202601": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Jan-2026&todt=31-Jan-2026",
+      "retrieved": "2026-12-16T06:16:07.447526+00:00",
+      "sha256": "557e26b76e737fc4f04877be9a5b55d31d19499a586cb55c1bf8c8d2253f9684"
+    },
+    "nav202602": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Feb-2026&todt=28-Feb-2026",
+      "body": null,
+      "retrieved": "2026-12-16T06:19:30.563359+00:00",
+      "sha256": "93b30de94c1d71eb874e2b1aee3b6a601be2b587203117c11dae892cda605037"
+    },
+    "nav202603": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Mar-2026&todt=31-Mar-2026",
+      "retrieved": "2026-12-16T06:16:58.042784+00:00",
+      "sha256": "50c739b8b707225e6a323e8db49d44439208dd66c19585c9a2927d431c1a0187"
+    },
+    "nav202604": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Apr-2026&todt=30-Apr-2026",
+      "retrieved": "2026-12-16T06:16:59.725879+00:00",
+      "sha256": "6fc2cd98a5c6df78a3dcd058f875db86e96e539487b1d4a94a7556f2d6d0570c"
+    },
+    "nav202605": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-May-2026&todt=31-May-2026",
+      "body": null,
+      "retrieved": "2026-12-16T06:19:35.511347+00:00",
+      "sha256": "a9ef118e7051cfd64879372935f7689ad6309471f8939b2453a2c68103793012"
+    },
+    "nav202606": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Jun-2026&todt=30-Jun-2026",
+      "retrieved": "2026-12-16T06:17:57.822601+00:00",
+      "sha256": "14b22eab3a452f589a78e77eb70431a02df75e84e92c8ec1d113665de03fb2fa"
+    },
+    "nav202607": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Jul-2026&todt=31-Jul-2026",
+      "body": null,
+      "retrieved": "2026-12-16T06:20:52.161118+00:00",
+      "sha256": "10011cd2f43507d74730b6ee86c44fa3c7c710bba8be3667abdb9d9ee0376ebf"
+    },
+    "nav202608": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Aug-2026&todt=31-Aug-2026",
+      "body": null,
+      "retrieved": "2026-12-16T06:20:43.449630+00:00",
+      "sha256": "1471a960f760801f492b80b3561ed1528d44921b4c88e3a537f1e5f038739114"
+    },
+    "nav202609": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Sep-2026&todt=30-Sep-2026",
+      "body": null,
+      "retrieved": "2026-12-16T06:20:54.674551+00:00",
+      "sha256": "5481a2447e27dd1fca5bbf89973dcb0d89524f4029a006634218eb54f8bca261"
+    },
+    "nav202610": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Oct-2026&todt=31-Oct-2026",
+      "body": null,
+      "retrieved": "2026-12-16T06:21:13.122608+00:00",
+      "sha256": "d246426b58809f86c61db54233ae9935ef2de7b21eea407bdc75e65f75b61def"
+    },
+    "nov": {
+      "url": "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=01-Nov-2026&todt=30-Nov-2026",
+      "retrieved": "2026-12-16T06:14:52.175613+00:00",
+      "sha256": "1343bb7d16b6e22e95721bf7156e5bfe36a6dd7d5c9030d010ec197c251eb226"
+    },
+    "caplist": {
+      "url": "https://portal.amfiindia.com/spages/AverageMarketCapitalization30Jun2026.xlsx",
+      "retrieved": "2026-12-16T06:15:16.429646+00:00",
+      "sha256": "8e1256541331be9929abfeb1cd8531d72bd5e610559ef3b4ff77916c790a97ed"
+    },
+    "quantfile": {
+      "url": "https://quantmutual.com/Admin/disclouser/quant_Small_Cap_Fund_30_Nov_2026.xlsx",
+      "body": null,
+      "retrieved": "2026-12-16T06:17:10.102158+00:00",
+      "sha256": "e74b60ad7afd03acdd890c66e49ae1779cb011cb8b2b6a5777845b4ff60d2494",
+      "comparison": "sha256_match"
+    },
+    "ppfas": {
+      "url": "https://amc.ppfas.com/downloads/portfolio-disclosure/2026/PPFAS_Monthly_Portfolio_Report_November_30_2026.xls",
+      "retrieved": "2026-12-16T06:15:14.313568+00:00",
+      "sha256": "594e5715d8843da3c83858d000e527f3b80ea4e959d2ace5681358454303e2cb",
+      "comparison": "sha256_match"
+    },
+    "nippon": {
+      "url": "https://mf.nipponindiaim.com/InvestorServices/FactsheetsDocuments/NIMF-MONTHLY-PORTFOLIO-30-Nov-26.xls",
+      "retrieved": "2026-12-16T06:15:15.324508+00:00",
+      "sha256": "e4fc699a8906e47b45cca411ddaa19c0be43763f4f3fa8d70da43bb4280f194b",
+      "comparison": "sheet_content_match"
+    }
+  },
+  "outputs": {
+    "nav": "022015e96e9a7c6fdd07861539d42f19f6bbb9afd21f8556b5d808aef97c33f4",
+    "proxy": "aefbc5b5a0282b9dae51424608158650487a0d701cd762e8285f086bb8b5f9bc",
+    "caps": "acd76f7abf50b2fb78fd4fc4b23326b210bef47ada457789cada2e3a9e45c2cd",
+    "schemes": "d3d693c22826d98d64b21dea969b58067c7e83e34a94f46c5af245c3f0082410"
+  }
+}

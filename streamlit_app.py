@@ -12,7 +12,11 @@ def main():
     st.set_page_config(page_title="FundLens | Private research preview", layout="wide")
     st.caption("PRIVATE RESEARCH PREVIEW  /  Production publication blocked  /  Paid AI disabled")
     default = "amfi" if Path("amfi").is_dir() else "demo"
-    mode = os.getenv("FUNDLENS_PREVIEW_MODE", default)
+    private = Path("private_research.json").exists()
+    mode = os.getenv("FUNDLENS_PREVIEW_MODE", "research" if private else default)
+    if private and mode != "research":
+        st.error("Private research package requires research mode. Clear the preview mode override.")
+        return
     if mode not in {"demo", "methodology", "holdings", "research", "amfi"} or os.getenv("FUNDLENS_ALLOW_PAID_ROUTING") == "1":
         st.error("Invalid preview configuration. Paid routing must stay off.")
         return
@@ -47,6 +51,16 @@ def main():
         return
     try:
         pins = json.loads(Path("preview_hashes.json").read_text(encoding="utf8"))
+        if private:
+            if json.loads(Path("private_research.json").read_text()) != {"mode":"research"}:
+                raise ValueError("Unexpected mode")
+            required = {"config/direct_growth.csv", "config/archive_checks.json"}
+            required.update(".audit/rc/" + name for name in (
+                "dataset_manifest.json", "holdings.csv", "holdings.parquet", "fund_summary.csv", "fund_summary.parquet"))
+            required.update("data/external/derived/" + name for name in (
+                "sources.json", "caps.parquet", "schemes.parquet", "nav.parquet", "proxy.parquet"))
+            if set(pins) != required:
+                raise ValueError("Incomplete pin list")
         if Path("config/benchmark.json").exists():
             raise ValueError("Unapproved benchmark")
         for name, expected in pins.items():
@@ -58,7 +72,7 @@ def main():
             if (not path.resolve().is_relative_to(Path.cwd()) or path.is_symlink() or
                     hashlib.sha256(path.read_bytes()).hexdigest() != expected):
                 raise ValueError("Unexpected input")
-    except (OSError,ValueError,AttributeError):
+    except (OSError,ValueError,AttributeError,TypeError):
         st.error("Preview inputs missing or changed. The research dashboard is locked.")
         return
     runpy.run_path("app.py", run_name="__main__")
