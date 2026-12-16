@@ -20,7 +20,12 @@ st.markdown("""<style>
 h1,h2,h3{letter-spacing:-.035em} [data-testid="stSidebar"] h1{color:#076859}
 </style>""",unsafe_allow_html=True)
 sandbox = globals().get("DEMO_ONLY", False)
-if sandbox:
+nav_only = globals().get("AMFI_ONLY")
+if nav_only:
+    market, records = nav_only
+    manifest = {"sources": records}
+    benchmark = {"periods": {}}
+elif sandbox:
     from src.demo import examples, exercise
     h = examples()
     market = {}
@@ -51,7 +56,7 @@ else:
     benchmark_path = Path("config/benchmark.json")
     benchmark = (json.loads(benchmark_path.read_text(encoding="utf-8-sig")) if benchmark_path.is_file()
                  else {"periods":{}, "source":"Index period data excluded from package."})
-funds = sorted(h.fund_name.unique())
+funds = sorted(market['nav']) if nav_only else sorted(h.fund_name.unique())
 with st.sidebar:
     st.title("FundLens")
     st.caption("RESEARCH WORKSPACE   /   INDIA")
@@ -59,32 +64,38 @@ with st.sidebar:
     st.divider()
     st.subheader("Portfolio builder")
     st.caption("Demo starts at INR 10,000 per fund. Set zero to exclude.")
+    prefix = "nav_amount" if nav_only else "amount"
     if st.button("Reset demo"):
         for i in range(len(funds)):
-            st.session_state[f"amount{i}"] = 10000
-    amounts = {f:st.number_input(f,0,1000000000,10000,1000,key=f"amount{i}") for i,f in enumerate(funds)}
+            st.session_state[f"{prefix}{i}"] = 10000
+    amounts = {f:st.number_input(f,0,1000000000,10000,1000,key=f"{prefix}{i}") for i,f in enumerate(funds)}
 if not sum(amounts.values()):
     st.warning("Add at least one positive investment.")
     st.stop()
-x = portfolio(h, amounts, market.get("caps"))
-if sandbox:
-    x.loc[x["isin"].eq("X"), "cap"] = "Example large"
-    x.loc[x["isin"].eq("Y"), "cap"] = "Example small"
-active = sorted(x.fund_name.unique())
-s = stocks(x)
-stats = concentration(s)
-nav_matrix, nav_weights = overlap(x)
-matrix, equity_weights = overlap(x, normalized=True)
-cover = coverage(x)
-excluded = x[~x.eligible].groupby(["fund_name","excluded_reason"]).calculated_weight_pct.agg(
-    rows="size", signed_nav_pct="sum")
-assets = breakdown(x,"asset_class")
-cap = breakdown(x,"cap")
-sectors = breakdown(x,"sector")
-geo = breakdown(x,"geography")
+if nav_only:
+    active = [f for f in funds if amounts[f]]
+else:
+    x = portfolio(h, amounts, market.get("caps"))
+    if sandbox:
+        x.loc[x["isin"].eq("X"), "cap"] = "Example large"
+        x.loc[x["isin"].eq("Y"), "cap"] = "Example small"
+    active = sorted(x.fund_name.unique())
+    s = stocks(x)
+    stats = concentration(s)
+    nav_matrix, nav_weights = overlap(x)
+    matrix, equity_weights = overlap(x, normalized=True)
+    cover = coverage(x)
+    excluded = x[~x.eligible].groupby(["fund_name","excluded_reason"]).calculated_weight_pct.agg(
+        rows="size", signed_nav_pct="sum")
+    assets = breakdown(x,"asset_class")
+    cap = breakdown(x,"cap")
+    sectors = breakdown(x,"sector")
+    geo = breakdown(x,"geography")
 fund_table = pd.DataFrame({"INR":amounts})
 fund_table["allocation %"] = fund_table.INR / fund_table.INR.sum()*100
-if sandbox:
+if nav_only:
+    st.caption("AMFI  /  DIRECT GROWTH  /  Historical NAV through 30 November 2026  /  Private research")
+elif sandbox:
     st.info("Interactive demo | Example portfolios and hypothetical returns only. No real fund data.")
 else:
     st.caption(f"30 NOV 2026  /  RESEARCH CANDIDATE  /  {verified} of 10 official archive comparisons matched  /  8 warnings")
@@ -123,30 +134,31 @@ def remember(name, default, choices):
     return value if value in choices else default
 
 
-peak, first, second = max(((matrix.loc[f,g],f,g) for f in active for g in active if f<g and pd.notna(matrix.loc[f,g])),
-                           default=(0.,active[0],active[0]))
-left = remember("left",first,active)
-right = remember("right",second,active)
-if len(active)>1 and right==left:
-    right=next(f for f in active if f!=left)
-if page=="Overlap" and len(active)>1:
-    l,r = st.columns(2)
-    left = l.selectbox("First fund",active,index=active.index(left))
-    options = [f for f in active if f!=left]
-    right = r.selectbox("Second fund",options,index=options.index(right) if right in options else 0)
-    st.session_state.update(left=left,right=right)
-pair = pair_contributions(nav_weights,equity_weights,left,right)
-pair.insert(0,"Security",s.security_name.reindex(pair.index))
-pair_label = f"A = {left} / B = {right}"
-target = remember("target",sectors.index[0],sectors.index)
-shock = st.session_state.get("shock",-15)
-if page=="Scenarios":
-    st.subheader("Single industry shock")
-    target = st.selectbox("Disclosed industry",sectors.index,index=sectors.index.get_loc(target))
-    shock = st.slider("Value change (%)",-100,100,shock)
-    st.session_state.update(target=target,shock=shock)
-impact = stress(x,"sector",target,shock)
-scenario = pd.DataFrame([dict(group=target,shock_pct=shock,change_INR=impact)])
+if not nav_only:
+    peak, first, second = max(((matrix.loc[f,g],f,g) for f in active for g in active if f<g and pd.notna(matrix.loc[f,g])),
+                               default=(0.,active[0],active[0]))
+    left = remember("left",first,active)
+    right = remember("right",second,active)
+    if len(active)>1 and right==left:
+        right=next(f for f in active if f!=left)
+    if page=="Overlap" and len(active)>1:
+        l,r = st.columns(2)
+        left = l.selectbox("First fund",active,index=active.index(left))
+        options = [f for f in active if f!=left]
+        right = r.selectbox("Second fund",options,index=options.index(right) if right in options else 0)
+        st.session_state.update(left=left,right=right)
+    pair = pair_contributions(nav_weights,equity_weights,left,right)
+    pair.insert(0,"Security",s.security_name.reindex(pair.index))
+    pair_label = f"A = {left} / B = {right}"
+    target = remember("target",sectors.index[0],sectors.index)
+    shock = st.session_state.get("shock",-15)
+    if page=="Scenarios":
+        st.subheader("Single industry shock")
+        target = st.selectbox("Disclosed industry",sectors.index,index=sectors.index.get_loc(target))
+        shock = st.slider("Value change (%)",-100,100,shock)
+        st.session_state.update(target=target,shock=shock)
+    impact = stress(x,"sector",target,shock)
+    scenario = pd.DataFrame([dict(group=target,shock_pct=shock,change_INR=impact)])
 history = pd.DataFrame()
 results, risks, comparison = {}, {}, {}
 context = "Historical NAV unavailable"
@@ -183,22 +195,67 @@ elif market:
     aligned = not ref.isna().any()
     risks = risk(history.wealth,rf/100,ref if aligned else None)
     context = (f"{'SIP per month' if monthly else 'Lump sum'} from {history.index[0].date()} to {history.index[-1].date()} / "
-               f"{len(history)} shared dates / {len(requested)-len(history)} excluded / risk-free {rf:.2f}% / "
-               f"relative risk vs {REFERENCE} Direct Growth" if aligned else "No fully aligned comparator")
+               f"{len(history)} shared dates / {len(requested)-len(history)} excluded / risk-free {rf:.2f}% / " +
+               (f"relative risk vs {REFERENCE} Direct Growth" if aligned else "No fully aligned comparator"))
     if start in benchmark["periods"] and str(history.index[0].date())==start and str(history.index[-1].date())==benchmark["end"]:
         tri = benchmark["periods"][start]
         comparison = {"Nifty 500 TRI %":tri,"Portfolio TWR %":100*(history.wealth.iloc[-1]-1),
                       "Difference pp":100*(history.wealth.iloc[-1]-1)-tri}
-if sandbox:
+if nav_only:
+    notes = "AMFI historical NAV simulation. " + context + " Returns are fractions unless marked %. No advice."
+    target = remember("nav_target", active[0], active)
+    shock = st.session_state.get("nav_shock", -15)
+    if page=="Scenarios":
+        st.subheader("Single fund shock")
+        target = st.selectbox("Fund", active, index=active.index(target))
+        shock = st.slider("Value change (%)", -100, 100, shock)
+        st.session_state.update(nav_target=target, nav_shock=shock)
+    scenario = pd.DataFrame([dict(fund=target, shock_pct=shock, change_INR=amounts[target]*shock/100)])
+elif sandbox:
     notes = ("Hypothetical exercise. No actual holdings, historical returns or advice. " + context +
              " Returns and risks are fractions unless marked %. X/Y/Z are illustrative keys.")
 else:
     notes = (manifest["dataset_version"]+" / Source review incomplete. Eight validation warnings. "
              "Snapshot uses signed NAV weights. Equity overlap normalizes eligible stocks only. NaN means undefined. Performance uses historical NAV only. "
              +context+". Returns and risks are fractions unless marked %. No advice. "+benchmark["source"])
-tools = {"exposure":lambda:s.head(10),"overlap":lambda:pair,"risk":lambda:pd.Series(risks).to_frame("Risk"),
+tools = {"risk":lambda:pd.Series(risks).to_frame("Risk"),
          "performance":lambda:pd.Series(results).to_frame("Performance"),"scenario":lambda:scenario,
          "sources":lambda:pd.DataFrame(manifest["sources"])}
+
+if not nav_only:
+    tools = {"exposure":lambda:s.head(10),"overlap":lambda:pair,**tools}
+if nav_only:
+    if page=="Overview":
+        metrics({"Active funds":len(active),"Paid in":f"INR {results['Invested INR']:,.0f}",
+                 "Final INR":f"{results['Final INR']:,.0f}","Absolute":f"{results['Absolute return']:.2%}"})
+        st.caption(context)
+        st.subheader("Portfolio value and contributions")
+        chart(px.line(history,y=["value","invested"],color_discrete_sequence=colors))
+        st.caption("Change dates and switch between lump sum and monthly SIP in Performance. Stock holdings are available on the research PC.")
+        table(fund_table)
+        bundle = {"Fund allocations per contribution":fund_table,"Performance":tools["performance"](),
+                  "Risk":tools["risk"](),"Fund shock on builder amounts":scenario,"AMFI sources":tools["sources"]()}
+        st.download_button("Download research report",report(bundle,notes,"AMFI NAV simulation"),"FundLens-NAV.html","text/html")
+    elif page=="Exposures":
+        st.subheader("Fund allocation")
+        st.caption("Amounts per contribution. Stock, sector and size require separate holdings disclosures.")
+        bars(fund_table.loc[active].rename(columns={"allocation %":"pct"}).sort_values("pct",ascending=False))
+        table(fund_table)
+    elif page=="Overlap":
+        st.info("Stock overlap requires AMC holdings. NAV history cannot identify common securities. Open full holdings on the research PC or switch to illustrative baskets.")
+    elif page=="Scenarios":
+        delta = scenario.change_INR.iloc[0]
+        metrics({"Change INR":f"{delta:,.0f}","After shock INR":f"{sum(amounts.values())+delta:,.0f}"})
+        st.caption("Hypothetical change to one builder allocation. Other funds stay flat. This is independent of NAV history.")
+    elif page=="Data & methods":
+        st.subheader("AMFI NAV sources")
+        st.write("Ten Direct Growth schemes. Only dates with NAVs for every selected fund enter the simulation. Monthly SIP invests on the first shared date each month. No forward filling.")
+        st.caption("Relative risk uses Axis Nifty 500 Index Fund Direct Growth NAV, including fund costs and tracking differences. No index series or holdings files are included.")
+        table(tools["sources"]())
+        with st.expander("Full local research methodology"):
+            st.markdown(Path("docs/methodology.md").read_text(encoding="utf-8-sig"))
+    if page not in ("Performance", "Copilot"):
+        st.stop()
 
 if page=="Overview":
     metrics({"Portfolio":f"INR {sum(amounts.values()):,}","Active funds":len(active),
@@ -342,8 +399,8 @@ elif page=="Scenarios":
 elif page=="Copilot":
     st.subheader("Research tools")
     st.caption("Choose the funds and dates in the dashboard first. Ask for a calculation without entering numbers. Forecasts are unsupported.")
-    st.write("Available topics · "+" · ".join(TOOLS))
-    q = st.text_input("Research question","What are my top stocks?",max_chars=350)
+    st.write("Available topics · "+" · ".join(tools))
+    q = st.text_input("Research question","What is my return?" if nav_only else "What are my top stocks?",max_chars=350)
     live = False
     if os.getenv("FUNDLENS_ALLOW_PAID_ROUTING")=="1":
         live = st.checkbox("Use paid OpenAI routing for this question. Sends question text only.")
@@ -356,7 +413,10 @@ elif page=="Copilot":
                 st.stop()
             client = OpenAI(max_retries=0,timeout=15)
         try:
-            label, result = answer(q,tools,client)
+            label, result = answer(q,{name:tools.get(name, lambda: None) for name in TOOLS},client)
+            if label in TOOLS and label not in tools:
+                st.info("Stock questions require AMC disclosures on the research PC.")
+                st.stop()
         except Exception:
             st.error("Routing failed. Use offline mode.")
             st.stop()

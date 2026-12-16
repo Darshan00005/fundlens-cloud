@@ -11,13 +11,38 @@ import streamlit as st
 def main():
     st.set_page_config(page_title="FundLens | Private research preview", layout="wide")
     st.caption("PRIVATE RESEARCH PREVIEW  /  Production publication blocked  /  Paid AI disabled")
-    mode = os.getenv("FUNDLENS_PREVIEW_MODE", "demo")
-    if mode not in {"demo", "methodology", "holdings", "research"} or os.getenv("FUNDLENS_ALLOW_PAID_ROUTING") == "1":
+    default = "amfi" if Path("amfi").is_dir() else "demo"
+    mode = os.getenv("FUNDLENS_PREVIEW_MODE", default)
+    if mode not in {"demo", "methodology", "holdings", "research", "amfi"} or os.getenv("FUNDLENS_ALLOW_PAID_ROUTING") == "1":
         st.error("Invalid preview configuration. Paid routing must stay off.")
         return
-    if mode in {"demo", "methodology"}:
-        st.sidebar.link_button("Open 10 real funds on this PC", "http://127.0.0.1:8501/", type="primary")
-        st.sidebar.caption("Opens the local FundLens server in another tab. Start FundLens.cmd on the research PC first. Cloud examples stay separate.")
+    if mode in {"demo", "methodology", "amfi"}:
+        st.sidebar.link_button("Open full holdings on this PC", "http://127.0.0.1:8501/", type="primary")
+        st.sidebar.caption("Opens the local FundLens server in another tab. Start FundLens.cmd on the research PC first.")
+        if mode == "amfi":
+            try:
+                from io import BytesIO
+                import pandas as pd
+                from src.market import checked, REFERENCE
+                from src.schema_detector import FUNDS
+                pins = json.loads(Path("preview_hashes.json").read_text())
+                frames = {}
+                for key in ("nav", "proxy"):
+                    path = Path("amfi") / (key + ".parquet")
+                    if path.is_symlink() or not path.resolve().is_relative_to(Path.cwd()):
+                        raise ValueError("Unsafe path")
+                    data = checked(path, pins["data/external/derived/" + path.name])
+                    frames[key] = pd.read_parquet(BytesIO(data))
+                records = json.loads(checked(Path("amfi/sources.json"), pins["amfi/sources.json"]))
+                if (set(frames["nav"]) != set(FUNDS) or list(frames["proxy"]) != [REFERENCE]
+                        or len(records) != 13 or Path("config/benchmark.json").exists()):
+                    raise ValueError("Unexpected private inputs")
+            except (OSError, ValueError, KeyError, TypeError):
+                st.error("AMFI preview locked. Check the private NAV package.")
+                return
+            if not st.sidebar.toggle("Use illustrative baskets instead"):
+                runpy.run_path("app.py", run_name="__main__", init_globals={"AMFI_ONLY": (frames, records)})
+                return
         runpy.run_path("app.py", run_name="__main__", init_globals={"DEMO_ONLY": True})
         return
     try:

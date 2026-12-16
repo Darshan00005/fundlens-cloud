@@ -11,3 +11,5 @@ config/
 *.xls*
 *.pem
 *.key
+!/amfi/nav.parquet
+!/amfi/proxy.parquet
