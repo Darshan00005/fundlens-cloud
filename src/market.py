@@ -14,8 +14,12 @@ from src.source_registry import verify_identity
 
 BASE = Path("data/external")
 OUT = BASE / "derived"
-PLANS = pd.read_csv(Path(__file__).resolve().parents[1] / "config/direct_growth.csv", dtype=str)
-CODES = dict(zip(PLANS.code, PLANS.fund, strict=True))
+def scheme_mapping():
+    PLANS = pd.read_csv(Path(__file__).resolve().parents[1] / "config/direct_growth.csv", dtype=str)
+    CODES = dict(zip(PLANS.code, PLANS.fund, strict=True))
+    return PLANS, CODES
+
+
 REFERENCE = "Axis Nifty 500 Index Fund"
 MONTHS = [f"nav{d:%Y%m}" for d in pd.date_range("2025-11-01", "2026-10-01", freq="MS")] + ["nov"]
 
@@ -32,6 +36,7 @@ def checked(path, sha):
 
 
 def history(data, ids):
+    _, CODES = scheme_mapping()
     rows = []
     for line in data.decode("utf8", "replace").splitlines():
         code = line.partition(";")[0]
@@ -48,6 +53,7 @@ def history(data, ids):
 
 
 def prepare():
+    PLANS, CODES = scheme_mapping()
     evidence = {}
 
     def path(key):

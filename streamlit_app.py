@@ -11,14 +11,12 @@ import streamlit as st
 def main():
     st.set_page_config(page_title="FundLens | Private research preview", layout="wide")
     st.caption("PRIVATE RESEARCH PREVIEW  /  Production publication blocked  /  Paid AI disabled")
-    mode = os.getenv("FUNDLENS_PREVIEW_MODE", "methodology")
-    if mode == "methodology":
-        st.title("FundLens AI")
-        st.info("Methodology preview only. Financial datasets are excluded pending permission for hosted use.")
-        st.markdown(Path("docs/methodology.md").read_text(encoding="utf-8-sig"))
-        return
-    if mode not in {"holdings", "research"} or os.getenv("FUNDLENS_ALLOW_PAID_ROUTING") == "1":
+    mode = os.getenv("FUNDLENS_PREVIEW_MODE", "demo")
+    if mode not in {"demo", "methodology", "holdings", "research"} or os.getenv("FUNDLENS_ALLOW_PAID_ROUTING") == "1":
         st.error("Invalid preview configuration. Paid routing must stay off.")
+        return
+    if mode in {"demo", "methodology"}:
+        runpy.run_path("app.py", run_name="__main__", init_globals={"DEMO_ONLY": True})
         return
     try:
         pins = json.loads(Path("preview_hashes.json").read_text(encoding="utf8"))

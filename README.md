@@ -1,6 +1,6 @@
 # FundLens AI | Private research preview
 
-**Deployment status** — code-only preview. The default screen explains methodology. It intentionally contains no financial results. Production publication remains blocked by the source review gate. No dataset, key or paid service is needed to open the preview.
+**Deployment status** — code-only preview. The default opens Overview with seven interactive views. Four example baskets use X, Y and Z from overlap exercises. Group, size and geography are illustrative. Performance starts flat and compounds the selected change over 2001 weekdays with a multiplicative midyear shock. The model calendar has no historical prices. Copilot runs offline. Downloaded demo reports describe the assumptions. Production publication remains blocked by the source review gate. No dataset, key or paid service is needed to open the preview.
 
 ## Prepare a clean private repository
 
@@ -14,16 +14,16 @@ if (Test-Path -LiteralPath $dest) { throw "Choose a fresh empty destination" }
 Expand-Archive -LiteralPath $zip -DestinationPath $dest
 Set-Location -LiteralPath $dest
 git init -b main
-git add -- .gitignore .gitattributes .streamlit/config.toml README.md streamlit_app.py app.py requirements.txt preview_hashes.json docs/methodology.md src/__init__.py src/exposure.py src/market.py src/normalizer.py src/performance.py src/research.py src/schema_detector.py src/source_registry.py
+git add -- .gitignore .gitattributes .streamlit/config.toml README.md streamlit_app.py app.py requirements.txt preview_hashes.json docs/methodology.md src/__init__.py src/demo.py src/exposure.py src/market.py src/normalizer.py src/performance.py src/research.py src/schema_detector.py src/source_registry.py
 git diff --cached --name-only
 git diff --cached --check
 git status --short
 ```
 
-Expect 17 files. Inspect the staged diff. Stop for any workbook, dataset, secret, environment file, local report, private key or unexpected path. Do not use a blanket add. After approval, run
+Expect 18 files. Inspect the staged diff. Stop for any workbook, dataset, secret, environment file, local report, private key or unexpected path. Do not use a blanket add. After approval, run
 
 ```powershell
-git commit -m "Prepare private FundLens methodology preview"
+git commit -m "Prepare private FundLens interactive preview"
 gh auth login --web --hostname github.com
 $owner = gh api user --jq .login
 if (-not $owner) { throw "GitHub sign-in required" }
@@ -42,7 +42,7 @@ Confirm origin is the newly created private repository under the intended owner.
 2. Check the workspace's private app slot. [Streamlit permits one private app](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app) per workspace. If occupied, stop. Do not change any other app's visibility.
 3. Choose **Create app** and **Yup, I have an app**. Select the new private repository, branch **main**, and entry point **streamlit_app.py**. Under **Advanced settings**, choose **Python 3.12**. Leave secrets empty. No OpenAI key is needed. See [deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 4. Deploy only from the private repository. Apps from private repositories default to private. Immediately check **Share** and confirm **Only specific people can view this app**. Do not invite viewers. In a signed-out browser, confirm the dashboard is inaccessible. The preview label itself provides no access control.
-5. Expect **PRIVATE RESEARCH PREVIEW** and **Methodology preview only**. Check build logs for dependency errors. Pause if privacy or repository ownership is uncertain. Never switch to public to resolve a quota or build problem.
+5. Expect **PRIVATE RESEARCH PREVIEW** and **Interactive demo** with seven sidebar views. Check build logs for dependency errors. Pause if privacy or repository ownership is uncertain. Never switch to public to resolve a quota or build problem.
 
 ## Runtime and data inventory
 
@@ -50,7 +50,7 @@ Community Cloud uses [Debian Linux and root dependency files](https://docs.strea
 
 | Mode | Required paths in addition to packaged code |
 |---|---|
-| methodology (default) | None. docs/methodology.md, .streamlit/config.toml and preview_hashes.json are included. |
+| demo (default, also accepts legacy methodology) | None. docs/methodology.md, .streamlit/config.toml and preview_hashes.json are included. |
 | holdings | config/archive_checks.json, config/direct_growth.csv and all five files in .audit/rc (dataset_manifest.json, holdings.csv, holdings.parquet, fund_summary.csv, fund_summary.parquet) |
 | research | All holdings files and data/external/derived (sources.json, caps.parquet, schemes.parquet, nav.parquet, proxy.parquet) |
 

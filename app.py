@@ -19,27 +19,38 @@ st.markdown("""<style>
 [data-testid="stMetric"]{border:1px solid #dce7e2;background:white;border-radius:14px;padding:15px}
 h1,h2,h3{letter-spacing:-.035em} [data-testid="stSidebar"] h1{color:#076859}
 </style>""",unsafe_allow_html=True)
-try:
-    h, manifest = snapshot()
-except (OSError,ValueError,KeyError):
-    st.error("November candidate missing or failed integrity checks. Follow README to rebuild it.")
-    st.stop()
-try:
-    market, sources = load_market()
-except FileNotFoundError:
-    market, sources = {}, {}
-    st.warning("External data bundle unavailable. NAV analysis disabled and domestic size unclassified.")
-except (ValueError,KeyError):
-    st.error("Market integrity check failed. Rebuild with python -m src.market.")
-    st.stop()
-evidence = pd.DataFrame(json.loads(Path("config/archive_checks.json").read_text()))
-if dict(zip(evidence.fund,evidence.local_sha256)) != {r["fund_name"]:r["registered_file_sha256"] for r in manifest["sources"]}:
-    st.error("Archive evidence and candidate do not match.")
-    st.stop()
-verified = int(evidence.evidence.ne("Pending").sum())
-benchmark_path = Path("config/benchmark.json")
-benchmark = (json.loads(benchmark_path.read_text(encoding="utf-8-sig")) if benchmark_path.is_file()
-             else {"periods":{}, "source":"Index period data excluded from package."})
+sandbox = globals().get("DEMO_ONLY", False)
+if sandbox:
+    from src.demo import examples, exercise
+    h = examples()
+    market = {}
+    manifest = {"sources": [
+        {"Input": "Example baskets", "Origin": "Overlap test cases. X, Y and Z are placeholders, not ISINs."},
+        {"Input": "Group, geography and size", "Origin": "Illustrative categories only. No AMC or AMFI classifications."},
+        {"Input": "Performance", "Origin": "User assumptions on a model calendar. No historical NAV or index data."},
+    ]}
+else:
+    try:
+        h, manifest = snapshot()
+    except (OSError,ValueError,KeyError):
+        st.error("November candidate missing or failed integrity checks. Follow README to rebuild it.")
+        st.stop()
+    try:
+        market, sources = load_market()
+    except FileNotFoundError:
+        market, sources = {}, {}
+        st.warning("External data bundle unavailable. NAV analysis disabled and domestic size unclassified.")
+    except (ValueError,KeyError):
+        st.error("Market integrity check failed. Rebuild with python -m src.market.")
+        st.stop()
+    evidence = pd.DataFrame(json.loads(Path("config/archive_checks.json").read_text()))
+    if dict(zip(evidence.fund,evidence.local_sha256)) != {r["fund_name"]:r["registered_file_sha256"] for r in manifest["sources"]}:
+        st.error("Archive evidence and candidate do not match.")
+        st.stop()
+    verified = int(evidence.evidence.ne("Pending").sum())
+    benchmark_path = Path("config/benchmark.json")
+    benchmark = (json.loads(benchmark_path.read_text(encoding="utf-8-sig")) if benchmark_path.is_file()
+                 else {"periods":{}, "source":"Index period data excluded from package."})
 funds = sorted(h.fund_name.unique())
 with st.sidebar:
     st.title("FundLens")
@@ -56,6 +67,9 @@ if not sum(amounts.values()):
     st.warning("Add at least one positive investment.")
     st.stop()
 x = portfolio(h, amounts, market.get("caps"))
+if sandbox:
+    x.loc[x["isin"].eq("X"), "cap"] = "Example large"
+    x.loc[x["isin"].eq("Y"), "cap"] = "Example small"
 active = sorted(x.fund_name.unique())
 s = stocks(x)
 stats = concentration(s)
@@ -70,7 +84,10 @@ sectors = breakdown(x,"sector")
 geo = breakdown(x,"geography")
 fund_table = pd.DataFrame({"INR":amounts})
 fund_table["allocation %"] = fund_table.INR / fund_table.INR.sum()*100
-st.caption(f"30 NOV 2026  /  RESEARCH CANDIDATE  /  {verified} of 10 official archive comparisons matched  /  8 warnings")
+if sandbox:
+    st.info("Interactive demo | Example portfolios and hypothetical returns only. No real fund data.")
+else:
+    st.caption(f"30 NOV 2026  /  RESEARCH CANDIDATE  /  {verified} of 10 official archive comparisons matched  /  8 warnings")
 st.title(page)
 if page=="Overview":
     demo = all(v==10000 for v in amounts.values())
@@ -133,7 +150,22 @@ scenario = pd.DataFrame([dict(group=target,shock_pct=shock,change_INR=impact)])
 history = pd.DataFrame()
 results, risks, comparison = {}, {}, {}
 context = "Historical NAV unavailable"
-if market:
+if sandbox:
+    growth, step, monthly = st.session_state.get("exercise_settings", (0, 0, False))
+    if page == "Performance":
+        st.subheader("Hypothetical investment calculator")
+        one, two, three = st.columns(3)
+        growth = one.slider("Full-period growth before shock (%)", -50, 50, growth)
+        step = two.slider("Midyear shock (%)", -50, 50, step)
+        monthly = three.toggle("Monthly SIP", value=monthly)
+        st.session_state["exercise_settings"] = growth, step, monthly
+    history, results = simulate(exercise(active, growth, step), {k: amounts[k] for k in active}, monthly)
+    risks = risk(history.wealth)
+    aligned = False
+    context = (f"Exercise only / {'Monthly SIP' if monthly else 'Lump sum'} / {growth}% compounded evenly "
+               f"over the model period, with a one-time {step}% shock halfway through. "
+               "All baskets follow the same path. Risk-free assumption 0%. No benchmark.")
+elif market:
     nav = market["nav"][active]
     start = st.session_state.get("start","2025-12-31")
     monthly = st.session_state.get("monthly",False)
@@ -157,9 +189,13 @@ if market:
         tri = benchmark["periods"][start]
         comparison = {"Nifty 500 TRI %":tri,"Portfolio TWR %":100*(history.wealth.iloc[-1]-1),
                       "Difference pp":100*(history.wealth.iloc[-1]-1)-tri}
-notes = (manifest["dataset_version"]+" / Source review incomplete. Eight validation warnings. "
-         "Snapshot uses signed NAV weights. Equity overlap normalizes eligible stocks only. NaN means undefined. Performance uses historical NAV only. "
-         +context+". Returns and risks are fractions unless marked %. No advice. "+benchmark["source"])
+if sandbox:
+    notes = ("Hypothetical exercise. No actual holdings, historical returns or advice. " + context +
+             " Returns and risks are fractions unless marked %. X/Y/Z are illustrative keys.")
+else:
+    notes = (manifest["dataset_version"]+" / Source review incomplete. Eight validation warnings. "
+             "Snapshot uses signed NAV weights. Equity overlap normalizes eligible stocks only. NaN means undefined. Performance uses historical NAV only. "
+             +context+". Returns and risks are fractions unless marked %. No advice. "+benchmark["source"])
 tools = {"exposure":lambda:s.head(10),"overlap":lambda:pair,"risk":lambda:pd.Series(risks).to_frame("Risk"),
          "performance":lambda:pd.Series(results).to_frame("Performance"),"scenario":lambda:scenario,
          "sources":lambda:pd.DataFrame(manifest["sources"])}
@@ -194,11 +230,14 @@ if page=="Overview":
         st.caption(f"Equity concentration (HHI) {stats['Equity HHI']:.4f} on the eligible sleeve. No recursive fund look-through.")
     table(fund_table)
     bundle = {"Allocation":fund_table,"Stocks":s,"Industry":sectors,"Size":cap,"Geography":geo,"Assets":assets,
-              "Archive comparisons":evidence.set_index("fund"),"Normalized equity overlap %":matrix,"NAV-weighted exposure %":nav_matrix,
+              "Normalized equity overlap %":matrix,"NAV-weighted exposure %":nav_matrix,
               "Equity coverage and exclusions":cover,"Excluded positions by type":excluded,
               "Common stocks | "+pair_label:pair,"Performance":tools["performance"](),"Risk":tools["risk"](),
               "Period comparison":pd.Series(comparison).to_frame("Value"),"Scenario":scenario,"Sources":tools["sources"]()}
-    st.download_button("Download research report",report(bundle,notes),"FundLens.html","text/html",type="primary")
+    if not sandbox:
+        bundle["Archive comparisons"] = evidence.set_index("fund")
+    heading = "Hypothetical exercise" if sandbox else "Research candidate"
+    st.download_button("Download example report" if sandbox else "Download research report",report(bundle,notes,heading),"FundLens.html","text/html",type="primary")
 elif page=="Exposures":
     view = st.segmented_control("Breakdown",["Stocks","Sector","Market cap","Geography","Asset detail"],default="Stocks")
     if view=="Stocks" and s.empty:
@@ -208,12 +247,12 @@ elif page=="Exposures":
         selected = st.selectbox("Fund contributions",s.index,format_func=lambda k:f"{s.loc[k,'security_name']} / {k}")
         table(breakdown(x[x.eligible & x["isin"].eq(selected)],"fund_name"))
     elif view:
-        st.caption("Sector uses disclosed industry labels. Size uses AMFI June 2026 for domestic equity.")
+        st.caption("Example categories only." if sandbox else "Sector uses disclosed industry labels. Size uses AMFI June 2026 for domestic equity.")
         df = {"Sector":sectors,"Market cap":cap,"Geography":geo,"Asset detail":breakdown(x,"asset_subclass")}[view]
         bars(df)
         table(df)
     with st.expander("Inspect signed source rows"):
-        table(x)
+        table(x.rename(columns={"isin":"Example key","isin_valid":"Example key present"}) if sandbox else x)
 elif page=="Overlap":
     if len(active)<2:
         st.info("Add a second fund to compare.")
@@ -247,7 +286,7 @@ elif page=="Overlap":
         else:
             table(pair.sort_values("NAV contribution (pp)" if nav_mode else "Equity contribution (pp)",ascending=False))
     with st.expander("Coverage and excluded exposure for all active funds"):
-        st.write("Only positive direct equity with valid ISINs qualifies. Exclusions are signed. "
+        st.write("Only positive equity with an example key qualifies." if sandbox else "Only positive direct equity with valid ISINs qualifies. Exclusions are signed. "
                  "The gap is 100 minus eligible and excluded weights.")
         table(cover)
         table(excluded)
@@ -263,17 +302,19 @@ elif page=="Performance":
         st.info(context)
     else:
         st.caption(context)
-        st.info("Historical AMFI Direct Growth NAV simulation. Holdings play no role. SIP repeats the builder amounts on the first common observation each month.")
+        st.info("Change the sliders to explore returns. The 2001 weekdays are a model calendar. SIP invests the builder amounts each month." if sandbox else "Historical AMFI Direct Growth NAV simulation. Holdings play no role. SIP repeats the builder amounts on the first common observation each month.")
         metrics({"Paid in":f"{results['Invested INR']:,.0f}","Final INR":f"{results['Final INR']:,.0f}",
                  "Absolute":f"{results['Absolute return']:.2%}","XIRR":f"{results['XIRR']:.2%}"})
         chart(px.line(history,y=["value","invested"],color_discrete_sequence=colors))
-        if comparison:
+        if sandbox:
+            st.caption("Model path only. Ratios may be undefined for flat or constant returns.")
+        elif comparison:
             metrics({k:f"{v:.2f}" for k,v in comparison.items()})
             st.caption("Official period TRI vs time-weighted portfolio. No daily TRI available.")
         else:
             st.caption("No matching official TRI period in this bundle. The daily comparison uses the Axis Nifty 500 Index Fund Direct Growth NAV.")
         st.subheader("Risk and rolling returns")
-        st.caption("Ratios are unitless. Rates are percentages. Relative statistics use the index fund, which includes costs and tracking differences.")
+        st.caption("Model risk uses 252 sessions per year." if sandbox else "Ratios are unitless. Rates are percentages. Relative statistics use the index fund, which includes costs and tracking differences.")
         displayed = {k: ("Unavailable" if v is None else f"{v:.3f}" if k in ("Beta","Sharpe","Sortino") else f"{v:.2%}")
                      for k,v in risks.items()}
         table(pd.Series(displayed).to_frame("Result"))
@@ -330,6 +371,13 @@ elif page=="Copilot":
                 st.info("No matching records available.")
             else:
                 table(result)
+elif sandbox:
+    st.subheader("Example inputs and assumptions")
+    table(tools["sources"]())
+    table(h.drop(columns=["isin_valid", "portfolio_date"]).rename(columns={"isin":"Example key"}))
+    st.caption(context)
+    with st.expander("Local research methodology (separate from this exercise)"):
+        st.markdown(Path("docs/methodology.md").read_text(encoding="utf-8-sig"))
 else:
     st.subheader("Candidate lineage")
     st.info("Archive matches compare original files or selected worksheet values. Production approval remains pending.")
