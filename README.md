@@ -2,6 +2,10 @@
 
 **Deployment status** — code-only preview. The default opens Overview with seven interactive views. Four example baskets use X, Y and Z from overlap exercises. Group, size and geography are illustrative. Performance starts flat and compounds the selected change over 2001 weekdays with a multiplicative midyear shock. The model calendar has no historical prices. Copilot runs offline. Downloaded demo reports describe the assumptions. Production publication remains blocked by the source review gate. No dataset, key or paid service is needed to open the preview.
 
+## Open the real data on the research PC
+
+Start FundLens.cmd from the original Windows project if the local server is stopped. The sidebar link opens http://127.0.0.1:8501/ in a separate tab on the computer running the browser. Use it only on the research PC with FundLens running on that port. It sends no datasets to the cloud and gives other viewers no access to this PC. The launcher is local only.
+
 ## Prepare a clean private repository
 
 Do not push the development repository, even to a private remote. It tracks original workbooks in Git history. Do not fork it or reuse its remote. The following commands are for the owner after approving the archive contents. Use GitHub CLI and Git in PowerShell from the development root. The ZIP includes this guide as README.md.

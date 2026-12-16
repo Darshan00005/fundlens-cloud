@@ -16,6 +16,8 @@ def main():
         st.error("Invalid preview configuration. Paid routing must stay off.")
         return
     if mode in {"demo", "methodology"}:
+        st.sidebar.link_button("Open 10 real funds on this PC", "http://127.0.0.1:8501/", type="primary")
+        st.sidebar.caption("Opens the local FundLens server in another tab. Start FundLens.cmd on the research PC first. Cloud examples stay separate.")
         runpy.run_path("app.py", run_name="__main__", init_globals={"DEMO_ONLY": True})
         return
     try:
