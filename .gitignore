@@ -1,0 +1,13 @@
+.env*
+.venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+.audit/
+data/
+config/
+*.csv
+*.parquet
+*.xls*
+*.pem
+*.key
