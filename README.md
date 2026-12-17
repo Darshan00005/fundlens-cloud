@@ -6,7 +6,7 @@ This build contains sensitive research files. Keep the GitHub repository and Str
 
 **Separate AMFI-only build** opens the actual ten-scheme NAV simulation. It includes only amfi/nav.parquet, amfi/proxy.parquet and amfi/sources.json beyond the standard file list. The comparator is the Axis index fund NAV. Source records link to 13 AMFI monthly reports. No AMC holdings or index levels are provided. Fund allocations, performance, risk and fund shocks use the real scheme list. Switch to illustrative baskets to explore example stock overlap. Use the research PC for actual holdings. Keep the repository and app private. Authorization for this private build does not clear public distribution.
 
-**Standard ZIP** — code-only preview. The default opens Overview with seven interactive views. Four example baskets use X, Y and Z from overlap exercises. Group, size and geography are illustrative. Performance starts flat and compounds the selected change over 2001 weekdays with a multiplicative midyear shock. The model calendar has no historical prices. Copilot runs offline. Downloaded demo reports describe the assumptions. Production publication remains blocked by the source review gate. No dataset, key or paid service is needed to open the preview.
+**Standard ZIP** — code-only preview. The default opens Overview with six interactive views. Four example baskets use X, Y and Z from overlap exercises. Group, size and geography are illustrative. Performance starts flat and compounds the selected change over 2001 weekdays with a multiplicative midyear shock. The model calendar has no historical prices. Copilot runs offline. Downloaded demo reports describe the assumptions. Production publication remains blocked by the source review gate. No dataset, key or paid service is needed to open the preview.
 
 ## Local alternative for the demo and AMFI-only builds
 
@@ -52,7 +52,7 @@ Confirm origin is the newly created private repository under the intended owner.
 2. Check the workspace's private app slot. [Streamlit permits one private app](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app) per workspace. If occupied, stop. Do not change any other app's visibility.
 3. Choose **Create app** and **Yup, I have an app**. Select the new private repository, branch **main**, and entry point **streamlit_app.py**. Under **Advanced settings**, choose **Python 3.12**. Leave secrets empty. No OpenAI key is needed. See [deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 4. Deploy only from the private repository. Apps from private repositories default to private. Immediately check **Share** and confirm **Only specific people can view this app**. Do not invite viewers. In a signed-out browser, confirm the dashboard is inaccessible. The preview label itself provides no access control.
-5. Expect **PRIVATE RESEARCH PREVIEW** with seven sidebar views. The standard ZIP shows **Interactive demo**. The full private build shows **Largest direct holdings**. Check build logs for dependency errors. Pause if privacy or repository ownership is uncertain. Never switch to public to resolve a quota or build problem.
+5. Expect **PRIVATE RESEARCH PREVIEW** with six sidebar views. The standard ZIP shows **Interactive demo**. The full private build shows **Largest direct holdings**. Check build logs for dependency errors. Pause if privacy or repository ownership is uncertain. Never switch to public to resolve a quota or build problem.
 
 ## Runtime and data inventory
 
