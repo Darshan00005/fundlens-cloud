@@ -10,6 +10,12 @@ URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generate
 TOOLS = {"exposure","overlap","performance","risk","scenario","sources"}
 PROMPT = """You are FundLens AI, a friendly assistant powered by Google Gemini.
 Respond in the user's language. Choose exactly one of the following formats.
+For app navigation, questions about this page, instructions or requests to change
+the dashboard, return ONLY HELP: followed by the relevant guide key.
+Use HELP: here for 'where am I?' and 'what can I do here?', HELP: builder for
+changing portfolio value, and HELP: sip for switching cash flows. Prefer help
+over financial tools for how-to questions. Use the current page over older context.
+You cannot navigate, edit, or execute actions. Never invent controls.
 For greetings, casual conversation, general questions and explanations of concepts,
 reply CHAT: followed by a short helpful plain text answer. Greet the user naturally.
 Use words without numbers, price quotes, links, predictions or investment advice.
@@ -45,19 +51,78 @@ UNVERIFIED = re.compile(r"[\d%\u20b9$\u20ac\u00a3<>]|https?://|www\.|"
     r"\b(?:you should|I recommend|buy now|sell now|guaranteed|you hold|you own)\b",re.I)
 
 
-def ask(question, key, previous=None):
+PAGES = ("Overview", "Exposures", "Overlap", "Performance", "Scenarios")
+BUILDER = ("Open the left sidebar and scroll to **Portfolio builder**. Select the amount under a fund, "
+           "type the new INR amount and press Enter. Repeat for other funds. The portfolio total is "
+           "the sum of these amounts. There is no separate total field. Set a fund to zero to exclude "
+           "it, or select **Reset demo** to restore the starting amounts.")
+
+
+def page_guide(meta):
+    """Only fixed instructions can leave this function. No account data or selected values."""
+    page = meta.get("page")
+    if page not in PAGES:
+        return {}
+    guide = {"builder": BUILDER}
+    if meta.get("count") == 0:
+        guide["here"] = f"You're on **{page}**. Add a positive amount to see results. " + BUILDER
+        return guide
+    demo = meta.get("demo")
+    nav_only = meta.get("nav_only")
+    download = "Download example report" if demo else "Download research report"
+    guide["overview"] = ("On **Overview**, review your allocation and " +
+        ("simulated value." if nav_only else "largest direct holdings and asset mix.") +
+        f" Scroll to **{download}** to save the current results as HTML.")
+    if nav_only:
+        guide["exposures"] = "Open **Exposures** to see allocation by fund. Stock and sector breakdowns require holdings."
+        guide["overlap"] = "The NAV-only workspace has no stock overlap. Switch to illustrative baskets for an example."
+        guide["scenarios"] = "In **Scenarios**, choose a **Fund** and adjust **Value change (%)** to preview its impact."
+    else:
+        guide["exposures"] = ("Open **Exposures** and select **Stocks**, **Sector**, **Market cap**, "
+            "**Geography** or **Asset detail** under **Breakdown**. In **Stocks**, choose a security "
+            "under **Fund contributions** to see which funds hold it.")
+        guide["overlap"] = ("Open **Overlap**. Make sure at least two funds have positive amounts in "
+            "**Portfolio builder**. Choose **First fund** and **Second fund** to see shared stocks. "
+            "Turn on **Use NAV-weighted exposure** to compare original weights, or leave it off for normalized equity overlap.")
+        guide["scenarios"] = ("On **Scenarios**, choose **Disclosed industry** and adjust **Value change (%)**. "
+            "To preview a transfer, use **Move from**, **Move to** and **Transfer INR**. "
+            "This is a preview only. Edit **Portfolio builder** to change the actual allocation.")
+    if not meta.get("has_history", True):
+        guide["performance"] = "Historical NAV data is unavailable in this workspace. Performance controls require that dataset."
+    elif demo:
+        guide["performance"] = ("In **Performance**, adjust **Full-period growth before shock (%)** and "
+            "**Midyear shock (%)**. Toggle **Monthly SIP** to repeat the builder amounts. These are hypothetical results.")
+    else:
+        guide["performance"] = ("On **Performance**, choose a **Start** date and a **Cash flow**. "
+            "Edit **Annual risk-free assumption (%)** for risk measures. Scroll down to "
+            "**Rolling observations** to change the rolling window.")
+        guide["sip"] = ("Open **Performance** and set **Cash flow** to **Monthly SIP**. Each amount in "
+            "**Portfolio builder** is invested each month. Choose **Lump sum** for a single investment.")
+    guide.setdefault("sip", guide["performance"])
+    steps = guide[page.lower()]
+    for prefix in ("Open", "On", "In"):
+        steps = steps.removeprefix(f"{prefix} **{page}**. ").removeprefix(f"{prefix} **{page}**, ")
+    guide["here"] = f"You're on **{page}**. " + steps[0].upper() + steps[1:] + " Switch pages in the left sidebar."
+    return guide
+
+
+def ask(question, key, previous=None, guide=None):
+    instruction = PROMPT
+    if guide:
+        instruction += "\nCurrent page and control guide (key = instructions):\n" + "\n".join(
+            f"{name} = {help_text}" for name, help_text in guide.items())
     # Never attach tool results, earlier user messages or portfolio tables.
     parts = []
     if previous:
         subject, text = previous
-        if subject in TOOLS:
+        if subject in TOOLS or subject.startswith("help:") and subject[5:] in (guide or {}):
             parts.append({"text": "Previous dashboard topic: " + subject})
         elif subject == "chat" and not SECRET.search(text):
             parts.append({"text": "Previous general explanation: " + text[:700]})
     parts.append({"text": question})
     response = requests.post(
         URL, headers={"x-goog-api-key": key},
-        json={"systemInstruction": {"parts": [{"text": PROMPT}]},
+        json={"systemInstruction": {"parts": [{"text": instruction}]},
               "contents": [{"role": "user", "parts": parts}],
               "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.2}},
         timeout=(4, 25), allow_redirects=False)
@@ -79,6 +144,8 @@ def ask(question, key, previous=None):
         return content.lower(), ""
     tag, _, text=content.partition(":")
     text=text.strip()
+    if tag.lower()=="help" and text.lower() in (guide or {}):
+        return "help:" + text.lower(), guide[text.lower()]
     if tag.lower()!="chat" or not text or len(text)>1400:
         return "error", BAD_REPLY
     if UNVERIFIED.search(text) or SECRET.search(text):
@@ -129,23 +196,33 @@ def brief(topic, frame, meta):
 
 def respond(question, tools, meta, key=None, previous=None):
     question=question.strip()
-    if (not question or len(question)>350 or SECRET.search(question) or BLOCK.search(question)
-            or re.search(r"[%\u20b9]|\d",question)):
+    if not question or len(question)>350 or SECRET.search(question) or BLOCK.search(question):
         return "guard", GUARD
     if not key:
         return "error", "Configure GEMINI_API_KEY in Streamlit Secrets."
     if key in question:
         return "guard", GUARD
+    guide = page_guide(meta)
+    numeric = re.search(r"[%\u20b9]|\d", question)
+    if numeric:
+        # Permit instructions with example amounts, never forward or act on the numbers.
+        if not guide or not re.search(r"\b(change|edit|set|adjust|enter|update|increase|reduce|transfer)\b", question, re.I):
+            return "guard", GUARD
+        question = re.sub(r"[\d.,%\u20b9]+", "[value]", question)
     try:
-        topic, text = ask(question, key, previous)
+        topic, text = ask(question, key, previous, guide)
     except requests.Timeout:
         return "error", ERRORS[408]
     except requests.RequestException:
         return "error", "Could not connect to Gemini. Please try again."
     except (KeyError, IndexError, TypeError, AttributeError, ValueError):
         return "error", BAD_REPLY
+    if numeric and not topic.startswith("help:") and topic!="error":
+        return "guard", GUARD
     if topic not in TOOLS:
         return topic, text
+    if meta.get("count")==0 and guide:
+        return "help:here", guide["here"]
     if topic not in tools:
         return "guard", "Stock questions require holdings data. This workspace has NAV data only."
     return topic, brief(topic, tools[topic](), meta)
@@ -172,7 +249,7 @@ def _show(turn):
         st.text(turn["question"])
     with st.chat_message("assistant"):
         st.caption(turn["label"])
-        if turn["type"] in TOOLS:
+        if turn["type"] in TOOLS or turn["type"].startswith("help:"):
             st.markdown(turn["answer"])
         else:
             st.text(turn["answer"])
@@ -203,15 +280,17 @@ def panel(page, tools, meta):
         if not ready:
             st.info("Chat is unavailable. Configure GEMINI_API_KEY in Streamlit secrets.")
             return
-        st.caption("Gemini receives your question and the last general reply or topic. Keep private details out.")
+        st.caption("Gemini receives your question, page guide and last general reply or topic. Keep private details out.")
         label = f"{page}  /  {meta['count']} funds  /  INR {meta['total']:,}" + ("  /  Example only" if meta["demo"] else "")
         st.caption(label)
         history=st.container(key="fundlens_history", border=False, height=320, autoscroll=True)
-        suggestion={"Overview":"What are my top stocks?", "Exposures":"Show my largest holdings",
+        suggestion={"Overview":"How do I change my portfolio value?", "Exposures":"Show my largest holdings",
                     "Overlap":"Compare the selected funds' overlap", "Performance":"Show my risk metrics",
                     "Scenarios":"Explain the current shock"}[page]
         if "exposure" not in tools and page not in ("Performance","Scenarios"):
             suggestion="What is my return?"
+        if not tools:
+            suggestion="How do I change my portfolio value?"
         suggested=st.button(suggestion, key="assistant_suggest", width="stretch")
         typed=st.chat_input("Ask me anything",max_chars=350,key="assistant_input")
         query=(suggestion if suggested else typed or "").strip()
@@ -234,11 +313,11 @@ def panel(page, tools, meta):
                 slot=st.empty()
                 slot.caption("Waiting for Gemini...")
                 previous=next(((t["type"],t["answer"]) for t in reversed(log)
-                               if t["type"] in TOOLS or t["type"]=="chat"), None)
+                               if t["type"] in TOOLS or t["type"]=="chat" or t["type"].startswith("help:")), None)
                 kind, text=respond(query, tools, meta, key, previous)
                 log.append({"question":query, "label":label, "type":kind, "answer":text})
                 del log[:-12]
-                if kind in TOOLS:
+                if kind in TOOLS or kind.startswith("help:"):
                     slot.markdown(text)
                 else:
                     slot.text(text)

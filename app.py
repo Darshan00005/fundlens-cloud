@@ -68,7 +68,11 @@ with st.sidebar:
         for i in range(len(funds)):
             st.session_state[f"{prefix}{i}"] = 10000
     amounts = {f:st.number_input(f,0,1000000000,10000,1000,key=f"{prefix}{i}") for i,f in enumerate(funds)}
-if not sum(amounts.values()):
+assistant_meta = {"page":page, "count":sum(v>0 for v in amounts.values()),
+                  "total":sum(amounts.values()), "demo":sandbox,
+                  "nav_only":bool(nav_only), "has_history":sandbox or bool(market)}
+if not assistant_meta["total"]:
+    panel(page, {}, assistant_meta)
     st.warning("Add at least one positive investment.")
     st.stop()
 if nav_only:
@@ -227,7 +231,6 @@ tools = {"risk":lambda:pd.Series(risks).to_frame("Risk"),
 if not nav_only:
     tools = {"exposure":lambda:s.head(10),"overlap":lambda:pair,**tools}
 
-assistant_meta = {"count":len(active), "total":sum(amounts.values()), "demo":sandbox}
 if not nav_only:
     assistant_meta["pair"] = left, right, matrix.loc[left,right], nav_matrix.loc[left,right]
 if not history.empty:
