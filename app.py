@@ -1,6 +1,5 @@
 """Run with streamlit run app.py from the repository root."""
 import json
-import os
 from pathlib import Path
 
 import pandas as pd
@@ -11,7 +10,8 @@ from src.exposure import (breakdown, coverage, pair_contributions, concentration
                           snapshot, stocks, stress)
 from src.market import load_market, REFERENCE
 from src.performance import risk, rolling, simulate
-from src.research import answer, report, TOOLS
+from src.research import report
+from src.copilot import panel
 
 st.set_page_config(page_title="FundLens | Portfolio research", layout="wide")
 st.markdown("""<style>
@@ -59,7 +59,7 @@ funds = sorted(market['nav']) if nav_only else sorted(h.fund_name.unique())
 with st.sidebar:
     st.title("FundLens")
     st.caption("RESEARCH WORKSPACE   /   INDIA")
-    page = st.radio("Workspace",["Overview","Exposures","Overlap","Performance","Scenarios","Copilot"], label_visibility="collapsed")
+    page = st.radio("Workspace",["Overview","Exposures","Overlap","Performance","Scenarios"], label_visibility="collapsed")
     st.divider()
     st.subheader("Portfolio builder")
     st.caption("Demo starts at INR 10,000 per fund. Set zero to exclude.")
@@ -226,6 +226,17 @@ tools = {"risk":lambda:pd.Series(risks).to_frame("Risk"),
 
 if not nav_only:
     tools = {"exposure":lambda:s.head(10),"overlap":lambda:pair,**tools}
+
+assistant_meta = {"count":len(active), "total":sum(amounts.values()), "demo":sandbox}
+if not nav_only:
+    assistant_meta["pair"] = left, right, matrix.loc[left,right], nav_matrix.loc[left,right]
+if not history.empty:
+    assistant_meta["period"] = (context if sandbox else
+        f"{'Monthly SIP' if monthly else 'Lump sum'} / {history.index[0].date()} to {history.index[-1].date()}")
+    assistant_meta["risk_note"] = ("Model path only." if sandbox else
+        f"Risk-free assumption {rf:.2f}%. " + (f"Daily comparator: {REFERENCE} Direct Growth NAV." if aligned else "No aligned comparator."))
+panel(page, tools, assistant_meta)
+
 if nav_only:
     if page=="Overview":
         metrics({"Active funds":len(active),"Paid in":f"INR {results['Invested INR']:,.0f}",
@@ -248,7 +259,7 @@ if nav_only:
         delta = scenario.change_INR.iloc[0]
         metrics({"Change INR":f"{delta:,.0f}","After shock INR":f"{sum(amounts.values())+delta:,.0f}"})
         st.caption("Hypothetical change to one builder allocation. Other funds stay flat. This is independent of NAV history.")
-    if page not in ("Performance", "Copilot"):
+    if page != "Performance":
         st.stop()
 
 if page=="Overview":
@@ -385,42 +396,3 @@ elif page=="Scenarios":
         change = pd.concat([sectors.pct,breakdown(alt,"sector").pct],axis=1,keys=["Before %","After %"]).fillna(0)
         change["Change pp"] = change["After %"]-change["Before %"]
         table(change.sort_values("Change pp",ascending=False))
-elif page=="Copilot":
-    st.subheader("Research tools")
-    st.caption("Choose the funds and dates in the dashboard first. Ask for a calculation without entering numbers. Forecasts are unsupported.")
-    st.write("Available topics · "+" · ".join(tools))
-    q = st.text_input("Research question","What is my return?" if nav_only else "What are my top stocks?",max_chars=350)
-    live = False
-    if os.getenv("FUNDLENS_ALLOW_PAID_ROUTING")=="1":
-        live = st.checkbox("Use paid OpenAI routing for this question. Sends question text only.")
-    if st.button("Run tool",type="primary"):
-        client = None
-        if live:
-            from openai import OpenAI
-            if not os.getenv("OPENAI_API_KEY"):
-                st.error("No key configured.")
-                st.stop()
-            client = OpenAI(max_retries=0,timeout=15)
-        try:
-            label, result = answer(q,{name:tools.get(name, lambda: None) for name in TOOLS},client)
-            if label in TOOLS and label not in tools:
-                st.info("Stock questions require AMC disclosures on the research PC.")
-                st.stop()
-        except Exception:
-            st.error("Routing failed. Use offline mode.")
-            st.stop()
-        st.write(("Live routing / " if live else "Offline / ")+label)
-        if result is not None:
-            if label in ("risk","performance"):
-                if context:
-                    st.caption(context)
-            else:
-                st.caption(notes.split("Snapshot")[0])
-            if label=="overlap":
-                st.write(pair_label)
-            if label=="overlap" and len(active)<2:
-                st.info("Choose two active funds for a pair comparison.")
-            elif result.empty:
-                st.info("No matching records available.")
-            else:
-                table(result)

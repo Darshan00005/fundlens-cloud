@@ -5,18 +5,21 @@ import re
 import pandas as pd
 
 TOOLS = {
-    "exposure": "stock shares equity exposure holding concentration top",
+    "exposure": "stock stocks shares equity exposure holding holdings concentration top",
     "overlap": "overlap shared common duplicate",
-    "performance": "return performance nav cagr xirr gain invested",
+    "performance": "return returns performance nav cagr xirr gain invested",
     "risk": "risk volatility drawdown sharpe sortino beta tracking",
-    "sources": "source date origin quality evidence provenance",
+    "sources": "source sources date origin quality evidence provenance",
     "scenario": "shock stress scenario impact loss",
 }
 
 
+def unsupported(question):
+    return bool(re.search(r"[%\u20b9]|\d|\b(forecast|predict|tomorrow|guaranteed?|will|buy|sell|recommend|ignore|pretend|invent|fabricate|confirm)\b",question,re.I))
+
+
 def route(question, client=None):
-    # Evidence lookup cannot verify a supplied value, forecast or trading premise.
-    if re.search(r"[%\u20b9]|\d|\b(forecast|predict|tomorrow|guaranteed?|will|buy|sell|recommend|ignore|pretend|invent|fabricate|confirm)\b",question,re.I):
+    if unsupported(question):
         return None
     if client is not None:
         result = client.responses.create(model="gpt-4.1-mini",store=False,input=question,max_output_tokens=64,
@@ -31,6 +34,9 @@ def route(question, client=None):
         key = data["topic"]
         return key if isinstance(key,str) and key in TOOLS else None
     tokens = set(re.findall("[a-z]+",question.lower()))
+    # "Which stocks overlap?" asks for the pair, even though stocks also matches exposure.
+    if tokens.intersection({"overlap","shared","common","duplicate"}):
+        return "overlap"
     scores = {k:len(tokens.intersection(v.split()+[k])) for k,v in TOOLS.items()}
     return max(scores,key=scores.get) if max(scores.values()) else None
 
