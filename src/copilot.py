@@ -110,7 +110,7 @@ box-shadow:-7px 10px 36px #12383220;overflow-y:auto;animation:fundlens-in .18s e
 @media(prefers-reduced-motion:no-preference){@keyframes fundlens-in {from {transform:translateX(40px);opacity:0}}}
 </style>"""
 
-
+@st.fragment
 def panel(page, tools, meta):
     st.markdown(STYLE, unsafe_allow_html=True)
     state = st.session_state
