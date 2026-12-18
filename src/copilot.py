@@ -229,7 +229,8 @@ def respond(question, tools, meta, key=None, previous=None):
 
 
 STYLE = """<style>
-.st-key-fundlens_launch {position:fixed!important;right:24px;bottom:calc(76px + env(safe-area-inset-bottom, 0px));width:auto!important;z-index:990}
+.st-key-fundlens_launch {position:fixed!important;right:24px;top:calc(4.5rem + env(safe-area-inset-top, 0px));width:auto!important;z-index:990}
+@media(max-width:900px){.block-container:has(.st-key-fundlens_launch){padding-top:8.5rem}}
 .st-key-fundlens_launch button {padding:12px 21px;box-shadow:0 2px 5px #22293318}
 .st-key-fundlens_panel {position:fixed!important;top:4rem;bottom:12px;right:12px;
 width:min(395px,calc(100vw - 24px))!important;background:#E5EEF8;color:#192F46;
