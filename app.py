@@ -10,7 +10,7 @@ from src.exposure import (breakdown, coverage, pair_contributions, concentration
                           snapshot, stocks, stress)
 from src.market import load_market, REFERENCE
 from src.performance import risk, rolling, simulate
-from src.research import report
+from src.research import HEADERS, display_frame, report
 from src.copilot import panel
 
 st.set_page_config(page_title="FundLens | Portfolio research", layout="wide")
@@ -115,9 +115,9 @@ def chart(fig, height=360):
 
 
 def bars(df):
-    t = df.head(10).iloc[::-1].reset_index()
-    chart(px.bar(t,y=t.columns[0],x="pct",orientation="h",color_discrete_sequence=colors,
-                 text_auto=".2f",labels={"pct":"% of portfolio",t.columns[0]:""}))
+    t = display_frame(df.head(10).iloc[::-1]).reset_index()
+    chart(px.bar(t,y=t.columns[0],x=HEADERS["pct"],orientation="h",color_discrete_sequence=colors,
+                 text_auto=".2f",labels={HEADERS["pct"]:"% of portfolio",t.columns[0]:""}))
 
 
 def metrics(values):
@@ -127,7 +127,7 @@ def metrics(values):
 
 
 def table(df):
-    st.dataframe(df,width="stretch")
+    st.dataframe(display_frame(df),width="stretch")
 
 
 def remember(name, default, choices):
@@ -285,7 +285,8 @@ if page=="Overview":
     with b:
         st.subheader("Asset mix")
         if "equity" in assets.index and (assets.pct>=0).all():
-            donut = px.pie(assets,names=assets.index,values="pct",hole=.69,color_discrete_sequence=colors)
+            donut = px.pie(display_frame(assets).reset_index(),names=HEADERS["asset_class"],
+                           values=HEADERS["pct"],hole=.69,color_discrete_sequence=colors)
             donut.update_traces(texttemplate="%{percent:.2%}")
             donut.add_annotation(text=f"<b>{assets.loc['equity','pct']:.2f}%</b><br>Equity",showarrow=False,font_size=20)
             chart(donut)
