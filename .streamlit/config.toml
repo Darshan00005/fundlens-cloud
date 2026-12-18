@@ -1,10 +1,20 @@
 [theme]
 base = "light"
-primaryColor = "#067669"
-backgroundColor = "#FAFBF8"
-secondaryBackgroundColor = "#EAF1EF"
-textColor = "#112F3D"
+primaryColor = "#304F75"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F4F0"
+textColor = "#222933"
+borderColor = "#D6D6D1"
+baseRadius = "5px"
+buttonRadius = "5px"
 font = "sans serif"
+
+[theme.sidebar]
+backgroundColor = "#192F46"
+secondaryBackgroundColor = "#263F59"
+textColor = "#F5F8FC"
+primaryColor = "#92C9FF"
+borderColor = "#59718A"
 
 [server]
 headless = true

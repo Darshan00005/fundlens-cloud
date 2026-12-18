@@ -230,15 +230,17 @@ def respond(question, tools, meta, key=None, previous=None):
 
 STYLE = """<style>
 .st-key-fundlens_launch {position:fixed!important;right:24px;bottom:26px;width:auto!important;z-index:990}
-.st-key-fundlens_launch button {border-radius:30px;padding:12px 21px;box-shadow:0 5px 22px #12474435}
+.st-key-fundlens_launch button {padding:12px 21px;box-shadow:0 2px 5px #22293318}
 .st-key-fundlens_panel {position:fixed!important;top:4rem;bottom:12px;right:12px;
-width:min(395px,calc(100vw - 24px))!important;background:var(--st-background-color,#fafbf8);
-border:1px solid #c7ded8;border-radius:18px;padding:16px;z-index:991;
-box-shadow:-7px 10px 36px #12383220;overflow-y:auto}
-.st-key-fundlens_panel [data-testid="stChatMessage"] {background:#edf5f2;color:#122f39;border-radius:14px}
+width:min(395px,calc(100vw - 24px))!important;background:#E5EEF8;color:#192F46;
+border:1px solid #B7CCE2;border-radius:7px;padding:16px;z-index:991;
+box-shadow:0 4px 18px #22293317;overflow-y:auto}
+.st-key-fundlens_panel [data-testid="stCaptionContainer"],
+.st-key-fundlens_panel [data-testid="stCaptionContainer"] p {color:#415874}
+.st-key-fundlens_panel [data-testid="stChatMessage"] {background:white;border-radius:5px}
 .st-key-fundlens_panel [data-testid="stChatMessage"] p {font-size:0.94rem}
 .st-key-fundlens_panel [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
-.st-key-fundlens_panel [data-testid="stChatInput"] {background:white}
+.st-key-fundlens_panel [data-testid="stChatInput"] {background:white;--st-secondary-background-color:white}
 .st-key-fundlens_history {height:clamp(150px,calc(100dvh - 365px),1000px)!important;overflow:auto}
 @media(min-width:1200px){[data-testid="stMain"]:has(.st-key-fundlens_panel){padding-right:410px}}
 </style>"""
@@ -248,7 +250,6 @@ def _show(turn):
     with st.chat_message("user"):
         st.text(turn["question"])
     with st.chat_message("assistant"):
-        st.caption(turn["label"])
         if turn["type"] in TOOLS or turn["type"].startswith("help:"):
             st.markdown(turn["answer"])
         else:
@@ -276,13 +277,9 @@ def panel(page, tools, meta):
             st.button("Clear", key="assistant_clear", on_click=log.clear)
             st.button("Close", icon=":material/close:", key="assistant_close",
                       on_click=state.update, kwargs={"assistant_visible":False})
-        st.caption("Google Gemini 3.5 Flash-Lite")
         if not ready:
             st.info("Chat is unavailable. Configure GEMINI_API_KEY in Streamlit secrets.")
             return
-        st.caption("Gemini receives your question, page guide and last general reply or topic. Keep private details out.")
-        label = f"{page}  /  {meta['count']} funds  /  INR {meta['total']:,}" + ("  /  Example only" if meta["demo"] else "")
-        st.caption(label)
         history=st.container(key="fundlens_history", border=False, height=320, autoscroll=True)
         suggestion={"Overview":"How do I change my portfolio value?", "Exposures":"Show my largest holdings",
                     "Overlap":"Compare the selected funds' overlap", "Performance":"Show my risk metrics",
@@ -309,13 +306,12 @@ def panel(page, tools, meta):
             with st.chat_message("user"):
                 st.text(query)
             with st.chat_message("assistant"):
-                st.caption(label)
                 slot=st.empty()
                 slot.caption("Waiting for Gemini...")
                 previous=next(((t["type"],t["answer"]) for t in reversed(log)
                                if t["type"] in TOOLS or t["type"]=="chat" or t["type"].startswith("help:")), None)
                 kind, text=respond(query, tools, meta, key, previous)
-                log.append({"question":query, "label":label, "type":kind, "answer":text})
+                log.append({"question":query, "type":kind, "answer":text})
                 del log[:-12]
                 if kind in TOOLS or kind.startswith("help:"):
                     slot.markdown(text)

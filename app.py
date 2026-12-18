@@ -16,8 +16,12 @@ from src.copilot import panel
 st.set_page_config(page_title="FundLens | Portfolio research", layout="wide")
 st.markdown("""<style>
 .block-container{padding-top:2.7rem;max-width:1470px}
-[data-testid="stMetric"]{border:1px solid #dce7e2;background:white;border-radius:14px;padding:15px}
-h1,h2,h3{letter-spacing:-.035em} [data-testid="stSidebar"] h1{color:#076859}
+[data-testid="stMetric"]{border-top:1px solid var(--st-border-color,#d6d6d1);padding:15px 0;container-type:inline-size}
+[data-testid="stMetricValue"]>div{font-size:clamp(.875rem,17cqi,2.25rem);white-space:normal!important;overflow-wrap:anywhere}
+[data-testid="stCaptionContainer"]{opacity:1;color:#596675}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#CBD9E7}
+h1,h2,h3{letter-spacing:-.035em}
 </style>""",unsafe_allow_html=True)
 sandbox = globals().get("DEMO_ONLY", False)
 nav_only = globals().get("AMFI_ONLY")
@@ -105,12 +109,12 @@ if page=="Overview":
     demo = all(v==10000 for v in amounts.values())
     st.caption("Demo | INR 10,000 per fund, equally weighted. Edit any amount in the sidebar." if demo
                else "Custom allocation | The sidebar controls every calculation.")
-colors = ["#087668","#235477","#DA934B","#92B6AE","#735885","#AC525A"]
+colors = ["#365779","#B15C38","#577963","#947039","#76658C","#8D4656"]
 
 
 def chart(fig, height=360):
     fig.update_layout(height=height, margin=dict(l=8,r=12,t=18,b=12), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font_color="#183C46")
+                      plot_bgcolor="rgba(0,0,0,0)", font_color="#343E4B")
     st.plotly_chart(fig,width="stretch",config={"displaylogo":False})
 
 
@@ -336,7 +340,7 @@ elif page=="Overlap":
             st.caption("NAV weights retain cash and liabilities in the denominator. "
                        "Diagonal cells show eligible equity coverage, which can exceed 100%.")
         limit = max(100., float(nav_matrix.max().max())) if nav_mode else 100.
-        fig = px.imshow(shown,text_auto=".2f",aspect="auto",color_continuous_scale="Teal",
+        fig = px.imshow(shown,text_auto=".2f",aspect="auto",color_continuous_scale=["#F2F5F8","#829FBB","#203D60"],
                         range_color=[0,limit],labels={"color":"NAV %" if nav_mode else "Equity %"})
         fig.update_traces(hoverongaps=False,hovertemplate="%{y}<br>%{x}<br>%{z:.5f}%<extra></extra>")
         chart(fig,620)
