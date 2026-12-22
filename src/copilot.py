@@ -8,7 +8,7 @@ import streamlit as st
 MODEL = "gemini-3.5-flash-lite"
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 TOOLS = {"exposure","overlap","performance","risk","scenario","sources"}
-PROMPT = """You are FundLens AI, a friendly assistant powered by Google Gemini.
+PROMPT = """You are the assistant in FundLens, powered by Google Gemini.
 Respond in the user's language. Choose exactly one of the following formats.
 For app navigation, questions about this page, instructions or requests to change
 the dashboard, return ONLY HELP: followed by the relevant guide key.
@@ -274,7 +274,7 @@ def panel(page, tools, meta):
     log=state.setdefault("gemini_turns", [])
     with st.container(key="fundlens_panel", gap="small"):
         with st.container(horizontal=True, vertical_alignment="center"):
-            st.markdown("**FundLens AI**", width="stretch")
+            st.markdown("**FundLens**", width="stretch")
             st.button("Clear", key="assistant_clear", on_click=log.clear)
             st.button("Close", icon=":material/close:", key="assistant_close",
                       on_click=state.update, kwargs={"assistant_visible":False})
