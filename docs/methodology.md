@@ -26,6 +26,14 @@ Lump sum purchases a / NAV fractional units once. SIP repeats a per scheme on th
 
 [AMFI classification](https://www.amfiindia.com/otherdata/categorisation-of-stocks) · [AMFI NAV](https://www.amfiindia.com/spages/NAVAll.txt) · [NSE Indices historical data](https://niftyindices.com/reports/historical-data)
 
+### Portfolio vs Benchmark
+
+The two lines compare time-weighted portfolio wealth with the Axis Nifty 500 Index Fund Direct Growth NAV. Both start at 100. Each point is 100 times the current level divided by the first level. Deposits do not count as investment gains. Each drawdown is the current level divided by its own running maximum minus one.
+
+The scatter plot shows one point per series. The horizontal axis is annualized volatility and the vertical axis is the cumulative return over the selected period. Both series use the same dates and risk-free assumption. The table also shows CAGR, which annualizes the return even for short periods.
+
+The indicator subtracts the index fund return from the portfolio return, in percentage points. Positive and negative differences indicate outperformance and underperformance respectively. Differences rounding to zero at two decimals are shown as matched. A missing comparator observation suppresses the daily comparison. Official Nifty 500 TRI figures are separate period observations and never fill gaps in the NAV series.
+
 ### Two ways to measure overlap
 
 Use positive direct equity with a validated, nonblank canonical ISIN. Include domestic, foreign and arbitrage cash equities. Exclude debt, cash or repo, derivatives even if their underlying ISIN matches, fund units, REITs, liabilities, invalid or missing identifiers and nonpositive weights. Apply these rules before adding duplicate rows for the same fund and ISIN. A missing calculated NAV weight stops analysis. A missing reported percentage does not prevent calculation from market value and NAV.

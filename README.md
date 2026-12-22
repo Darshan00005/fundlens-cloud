@@ -40,7 +40,7 @@ Open [localhost:8501](http://localhost:8501). The dev container creates the envi
 | Overview | Start with ₹10,000 in each fund. Set one amount to zero and compare the top ten holdings. Download the report for the current selection. |
 | Exposures | Select a stock to trace its weight back to the contributing funds. Inspect industries, market caps, geography and asset types. |
 | Overlap | Choose two funds and inspect each common stock’s contribution to both measures. |
-| Performance | Compare a lump sum with monthly SIPs. Each SIP repeats the builder amounts every month. |
+| Performance | Compare a lump sum with monthly SIPs. **Portfolio vs Benchmark** shows growth, drawdowns, risk and the return gap against the Axis index fund. |
 | Scenarios | Apply a percentage shock to one industry or move capital between funds and inspect the change in allocation. |
 
 ### Interpreting the results

@@ -1,5 +1,6 @@
 """Regression checks for the published November research candidate."""
 import json
+import statistics
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -7,7 +8,8 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 from src.exposure import overlap, portfolio, snapshot
-from src.market import load_market
+from src.market import REFERENCE, load_market
+from src.performance import benchmark_comparison, simulate
 
 
 class ResearchPreviewTests(unittest.TestCase):
@@ -45,3 +47,46 @@ class ResearchPreviewTests(unittest.TestCase):
         self.assertFalse(app.error)
         self.assertEqual(app.sidebar.radio[0].value, "Overview")
         self.assertEqual(len(app.sidebar.number_input), 10)
+
+    def test_benchmark_math_on_shared_dates(self):
+        frames, _ = load_market()
+        nav = frames["nav"].loc["2025-12-31":"2026-11-30"].dropna()
+        reference = frames["proxy"][REFERENCE].loc[nav.index]
+        history, _ = simulate(nav, dict.fromkeys(nav.columns, 10_000))
+        growth, drawdowns, summary = benchmark_comparison(history.wealth, reference)
+        # Independently reconstruct a buy-and-hold portfolio using initial NAVs.
+        initial = nav.iloc[0].tolist()
+        totals = [statistics.mean(v / p for v, p in zip(row, initial))
+                  for row in nav.itertuples(index=False, name=None)]
+        for label, values in (("Portfolio", totals), ("Index fund", reference.tolist())):
+            daily = [v / u - 1 for u, v in zip(values, values[1:])]
+            self.assertAlmostEqual(summary.at["Volatility", label], statistics.stdev(daily) * 252**0.5)
+            self.assertAlmostEqual(summary.at["Period return", label], values[-1] / values[0] - 1)
+            peak = values[0]
+            for i, value in enumerate(values):
+                peak = max(peak, value)
+                self.assertAlmostEqual(growth[label].iloc[i], value / values[0])
+                self.assertAlmostEqual(drawdowns[label].iloc[i], value / peak - 1)
+            self.assertAlmostEqual(summary.at["Max drawdown", label], drawdowns[label].min())
+        with self.assertRaises(ValueError):
+            benchmark_comparison(history.wealth, reference.iloc[1:])
+        with self.assertRaises(ValueError):
+            benchmark_comparison(history.wealth, reference.mask(reference.index == reference.index[1]))
+
+    def test_performance_indicators_and_sip(self):
+        app = AppTest.from_file(str(Path("streamlit_app.py").resolve()), default_timeout=30).run()
+        app.sidebar.radio[0].set_value("Performance").run()
+
+        def check_indicator(expected):
+            self.assertFalse(app.exception)
+            self.assertTrue(any(expected in m.value for m in app.markdown))
+            self.assertTrue(any(s.value == "Portfolio vs Benchmark" for s in app.subheader))
+
+        check_indicator("Outperformed by 3.53 pp")
+        self.assertEqual(app.table[0].value.loc["Period return"].tolist(), ["6.27%", "2.74%"])
+        app.selectbox[1].select(True).run()
+        check_indicator("Outperformed by 3.70 pp")
+        app.selectbox[0].set_value("2026-09-30").run()
+        check_indicator("Underperformed by 3.23 pp")
+        app.selectbox[1].select(False).run()
+        check_indicator("Underperformed by 3.21 pp")

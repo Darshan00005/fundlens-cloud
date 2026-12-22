@@ -61,6 +61,22 @@ def rolling(levels, sessions=63):
     return levels.pct_change(sessions,fill_method=None).dropna()
 
 
+def benchmark_comparison(wealth, reference, annual_rf=0.):
+    """Compare time-weighted portfolio wealth and benchmark NAV on identical dates."""
+    if not wealth.index.equals(reference.index):
+        raise ValueError("Benchmark must have identical observation dates")
+    levels = pd.DataFrame({"Portfolio": wealth, "Index fund": reference})
+    validate(levels)
+    growth = levels.div(levels.iloc[0])
+    drawdowns = levels / levels.cummax() - 1
+    summary = pd.DataFrame({
+        name: {"Period return": series.iloc[-1] / series.iloc[0] - 1,
+               **risk(series, annual_rf)}
+        for name, series in levels.items()
+    }, dtype=float)
+    return growth, drawdowns, summary
+
+
 def risk(levels, annual_rf=0., benchmark=None):
     validate(levels)
     if (levels.index[-1]-levels.index[0]).days < 1:

@@ -9,7 +9,7 @@ import streamlit as st
 from src.exposure import (breakdown, coverage, pair_contributions, concentration, overlap, portfolio,
                           snapshot, stocks, stress)
 from src.market import load_market, REFERENCE
-from src.performance import risk, rolling, simulate
+from src.performance import benchmark_comparison, risk, rolling, simulate
 from src.research import HEADERS, display_frame, report
 from src.copilot import panel
 
@@ -132,6 +132,63 @@ def metrics(values):
 
 def table(df):
     st.dataframe(display_frame(df),width="stretch")
+
+
+def comparison_line(data, axis, fmt):
+    fig = px.line(data, x=data.index, y=list(data), color_discrete_sequence=colors,
+                  labels={"value":axis, "variable":"", "index":""})
+    fig.update_traces(line_width=2, hovertemplate="%{y:" + fmt + "}<extra>%{fullData.name}</extra>")
+    fig.update_traces(line_dash="dot", selector={"name":"Index fund"})
+    fig.update_layout(hovermode="x unified", legend=dict(orientation="h", y=1.03, yanchor="bottom"))
+    fig.update_xaxes(title=None)
+    fig.update_yaxes(tickformat=fmt)
+    chart(fig, 310)
+
+
+def benchmark_view(levels, drawdowns, summary):
+    st.subheader("Portfolio vs Benchmark")
+    st.caption(f"{REFERENCE} Direct Growth NAV · {levels.index[0]:%d %b %Y} – "
+               f"{levels.index[-1]:%d %b %Y} · {len(levels)} observations")
+    returns = summary.loc["Period return"]
+    spread = round(100 * (returns["Portfolio"] - returns["Index fund"]), 2)
+    if spread > 0:
+        indicator = f":green[▲ Outperformed by {spread:.2f} pp]"
+    elif spread < 0:
+        indicator = f":red[▼ Underperformed by {-spread:.2f} pp]"
+    else:
+        indicator = "Matched to two decimal places"
+    st.markdown(f"**{indicator}**  ·  Portfolio **{returns['Portfolio']:.2%}**  ·  "
+                f"Index fund **{returns['Index fund']:.2%}**")
+    st.caption("Time-weighted growth starts at 100. New contributions do not count as gains. "
+               "The index fund includes costs and tracking differences. pp = percentage points.")
+    comparison_line(levels * 100, "Growth of 100", ".2f")
+
+    stats, scatter = st.columns(2)
+    with stats:
+        st.markdown("**Risk and return**")
+        formatted = summary.rename(index={"Volatility":"Annualized volatility",
+                                          "CAGR (time weighted)":"CAGR"})
+        def format_row(row):
+            fmt = ".3f" if row.name in ("Sharpe", "Sortino") else ".2%"
+            return row.map(lambda value: "Unavailable" if pd.isna(value) else format(value, fmt))
+
+        st.table(formatted.apply(format_row, axis=1))
+    with scatter:
+        st.markdown("**Risk vs return**")
+        points = summary.loc[["Volatility","Period return"]].T.dropna()
+        if len(points) == 2:
+            fig = px.scatter(points, x="Volatility", y="Period return", color=points.index,
+                             symbol=points.index, color_discrete_sequence=colors)
+            fig.update_traces(marker_size=13, hovertemplate="%{fullData.name}<br>Volatility %{x:.2%}"
+                              "<br>Return %{y:.2%}<extra></extra>")
+            fig.update_xaxes(title="Annualized volatility", tickformat=".1%")
+            fig.update_yaxes(tickformat=".1%")
+            fig.update_layout(legend=dict(title="", orientation="h", y=1.03, yanchor="bottom"))
+            chart(fig, 285)
+        else:
+            st.caption("At least two returns are required for volatility.")
+    st.markdown("**Drawdown from previous peak**")
+    comparison_line(drawdowns, "Drawdown", ".1%")
 
 
 def remember(name, default, choices):
@@ -371,21 +428,29 @@ elif page=="Performance":
         metrics({"Paid in":f"{results['Invested INR']:,.0f}","Final INR":f"{results['Final INR']:,.0f}",
                  "Absolute":f"{results['Absolute return']:.2%}","XIRR":f"{results['XIRR']:.2%}"})
         chart(px.line(history,y=["value","invested"],color_discrete_sequence=colors))
+        if aligned:
+            levels, drawdowns, summary = benchmark_comparison(history.wealth, ref, rf/100)
+            benchmark_view(levels, drawdowns, summary)
+        else:
+            levels = history[["wealth"]].rename(columns={"wealth":"Portfolio"})
+            if not sandbox:
+                st.warning("Index fund NAV is missing on one or more portfolio dates. Daily comparisons are unavailable.")
         if sandbox:
             st.caption("Model path only. Ratios may be undefined for flat or constant returns.")
         elif comparison:
+            st.subheader("Nifty 500 TRI · period comparison")
+            st.caption("Official index return for this period only. Daily charts use the index fund NAV when available.")
             metrics({k:f"{v:.2f}" for k,v in comparison.items()})
         else:
-            st.caption("No matching official TRI period in this bundle. The daily comparison uses the Axis Nifty 500 Index Fund Direct Growth NAV.")
+            st.caption("No matching official TRI period in this bundle.")
         st.subheader("Risk and rolling returns")
         if sandbox:
             st.caption("Model risk uses 252 sessions per year.")
         displayed = {k: ("Unavailable" if v is None else f"{v:.3f}" if k in ("Beta","Sharpe","Sortino") else f"{v:.2%}")
-                     for k,v in risks.items()}
-        table(pd.Series(displayed).to_frame("Result"))
-        levels = history[["wealth"]].rename(columns={"wealth":"Portfolio"})
+                     for k,v in risks.items() if not aligned or k not in summary.index}
         if aligned:
-            levels["Index fund"] = ref/ref.iloc[0]
+            st.caption("Relative to the index fund. Jensen alpha and tracking error are annualized. Excess return covers the selected period.")
+        table(pd.Series(displayed).to_frame("Result"))
         window = st.select_slider("Rolling observations",[21,42,63,126],value=21)
         changes = rolling(levels,window)
         if not changes.empty:

@@ -94,7 +94,9 @@ def page_guide(meta):
             "**Midyear shock (%)**. Toggle **Monthly SIP** to repeat the builder amounts. These are hypothetical results.")
     else:
         guide["performance"] = ("On **Performance**, choose a **Start** date and a **Cash flow**. "
-            "Edit **Annual risk-free assumption (%)** for risk measures. Scroll down to "
+            "Edit **Annual risk-free assumption (%)** for risk measures. **Portfolio vs Benchmark** "
+            "compares growth, risk and drawdowns against the Axis Nifty 500 index fund NAV. "
+            "Official Nifty 500 TRI period returns are separate. Scroll down to "
             "**Rolling observations** to change the rolling window.")
         guide["sip"] = ("Open **Performance** and set **Cash flow** to **Monthly SIP**. Each amount in "
             "**Portfolio builder** is invested each month. Choose **Lump sum** for a single investment.")
@@ -230,7 +232,10 @@ def respond(question, tools, meta, key=None, previous=None):
 
 STYLE = """<style>
 .st-key-fundlens_launch {position:fixed!important;right:24px;top:calc(4.5rem + env(safe-area-inset-top, 0px));width:auto!important;z-index:990}
-@media(max-width:900px){.block-container:has(.st-key-fundlens_launch){padding-top:8.5rem}}
+@media(max-width:900px){
+.block-container:has(.st-key-fundlens_launch){padding-top:8.5rem}
+[data-testid="stMain"]:has(.st-key-fundlens_launch){scroll-padding-top:4.5rem}
+}
 .st-key-fundlens_launch button {padding:12px 21px;box-shadow:0 2px 5px #22293318}
 .st-key-fundlens_panel {position:fixed!important;top:4rem;bottom:12px;right:12px;
 width:min(395px,calc(100vw - 24px))!important;background:#E5EEF8;color:#192F46;
