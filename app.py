@@ -160,7 +160,7 @@ if not nav_only:
     if page=="Scenarios":
         st.subheader("Single industry shock")
         target = st.selectbox("Disclosed industry",sectors.index,index=sectors.index.get_loc(target))
-        shock = st.slider("Value change (%)",-100,100,shock)
+        shock = st.slider("Value change (%)",-100,100,shock,key="industry_shock_slider")
         st.session_state.update(target=target,shock=shock)
     impact = stress(x,"sector",target,shock)
     scenario = pd.DataFrame([dict(group=target,shock_pct=shock,change_INR=impact)])
@@ -218,7 +218,7 @@ if nav_only:
     if page=="Scenarios":
         st.subheader("Single fund shock")
         target = st.selectbox("Fund", active, index=active.index(target))
-        shock = st.slider("Value change (%)", -100, 100, shock)
+        shock = st.slider("Value change (%)", -100, 100, shock, key="fund_shock_slider")
         st.session_state.update(nav_target=target, nav_shock=shock)
     scenario = pd.DataFrame([dict(fund=target, shock_pct=shock, change_INR=amounts[target]*shock/100)])
 elif sandbox:
