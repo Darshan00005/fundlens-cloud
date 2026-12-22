@@ -13,6 +13,8 @@ For a disclosed position j of fund f, w = 100 × signed INR value / reported fun
 
 ### Historical NAV simulation
 
+The Start calendar spans the bundled NAV history, 3 November 2025 through 30 November 2026. A selected date without complete NAVs advances to the first shared observation. The cash-flow schedule starts there, even if that crosses a month boundary. Fewer than two shared dates leaves performance and risk unavailable. With two dates, the period return and drawdown are available but sample volatility is undefined. Official Nifty 500 TRI comparisons require an exact match to the effective start and end dates in the benchmark file.
+
 Use AMFI Direct Growth NAV for each selected scheme from the first common date on or after the chosen start through the last common date on or before 30 November 2026. No interpolation. Exclude incomplete dates and reject duplicate or nonpositive levels. Weekends are retained if all selected schemes reported. Partial months count. An entirely missing interior month blocks SIP. Scheme launch in AMFI master and earliest NAV in the sampled launch window are distinct. Neither guarantees the legal Direct plan allotment date.
 
 Lump sum purchases a / NAV fractional units once. SIP repeats a per scheme on the first common observation of each calendar month including the starting month. Units accumulate without rebalancing. Value V is the sum of units × NAV. No loads, transaction charges, stamp duty, tax, execution delays or rounding. NAV already reflects scheme expenses. This is a hypothetical investment in today's selected funds with selection bias. No current holdings enter the historical computation.

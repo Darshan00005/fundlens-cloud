@@ -40,13 +40,13 @@ Open [localhost:8501](http://localhost:8501). The dev container creates the envi
 | Overview | Start with ₹10,000 in each fund. Set one amount to zero and compare the top ten holdings. Download the report for the current selection. |
 | Exposures | Select a stock to trace its weight back to the contributing funds. Inspect industries, market caps, geography and asset types. |
 | Overlap | Choose two funds and inspect each common stock’s contribution to both measures. |
-| Performance | Compare a lump sum with monthly SIPs. **Portfolio vs Benchmark** shows growth, drawdowns, risk and the return gap against the Axis index fund. |
+| Performance | Pick any start date from 3 November 2025 through 30 November 2026 for a lump sum or monthly SIP. **Portfolio vs Benchmark** compares growth, drawdowns and risk against the Axis index fund. |
 | Scenarios | Apply a percentage shock to one industry or move capital between funds and inspect the change in allocation. |
 
 ### Interpreting the results
 
 - **Holdings** describe one reporting date. The exposure analysis includes signed liabilities and does not recursively expand investments in other funds.
-- **Performance** uses historical Direct Growth NAVs on shared observation dates. It never projects today’s holdings backward.
+- **Performance** starts on the first date on or after your selection with Direct Growth NAVs for all active funds. At least two common dates are required. The report records the requested and effective start. Current holdings are never projected backward.
 - **Benchmark** comparisons use the Axis Nifty 500 Index Fund Direct Growth NAV for daily risk statistics. Fund expenses and tracking differences affect this series. Official Nifty 500 TRI returns are available for two exact periods only. See [benchmark inputs](config/benchmark.json).
 - **Scenarios** apply a static shock to the selected exposure. The result is hypothetical and makes no allowance for spillovers or derivative repricing.
 

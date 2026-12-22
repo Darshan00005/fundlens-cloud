@@ -3,6 +3,7 @@ import json
 import statistics
 import unittest
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -84,9 +85,34 @@ class ResearchPreviewTests(unittest.TestCase):
 
         check_indicator("Outperformed by 3.53 pp")
         self.assertEqual(app.table[0].value.loc["Period return"].tolist(), ["6.27%", "2.74%"])
-        app.selectbox[1].select(True).run()
+        app.selectbox(key="performance_cash_flow").select(True).run()
         check_indicator("Outperformed by 3.70 pp")
-        app.selectbox[0].set_value("2026-09-30").run()
+        app.date_input[0].set_value(date(2026, 9, 30)).run()
         check_indicator("Underperformed by 3.23 pp")
-        app.selectbox[1].select(False).run()
+        app.selectbox(key="performance_cash_flow").select(False).run()
         check_indicator("Underperformed by 3.21 pp")
+
+    def test_calendar_alignment_and_short_windows(self):
+        app = AppTest.from_file(str(Path("streamlit_app.py").resolve()), default_timeout=30).run()
+        app.sidebar.radio[0].set_value("Performance").run()
+        app.date_input[0].set_value(date(2026, 1, 3)).run()
+        self.assertTrue(any("First common NAV date: 05 Jan 2026" in c.value for c in app.caption))
+        self.assertEqual(len(app.metric), 4)
+        initial = app.metric[1].value
+        app.date_input[0].set_value(date(2026, 1, 5)).run()
+        self.assertEqual(app.metric[1].value, initial)
+        app.date_input[0].set_value(date(2026, 11, 27)).run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.table[0].value.loc["Annualized volatility", "Portfolio"], "Unavailable")
+        app.date_input[0].set_value(date(2026, 11, 30)).run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.metric)
+        self.assertTrue(any("two common NAV dates" in i.value for i in app.info))
+        app.sidebar.radio[0].set_value("Overview").run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.metric[1].value, "10")
+        app.sidebar.radio[0].set_value("Performance").run()
+        self.assertEqual(app.date_input[0].value, date(2026, 11, 30))
+        app.date_input[0].set_value(date(2025, 11, 3)).run()
+        self.assertFalse(app.exception)
+        self.assertEqual(len(app.metric), 4)

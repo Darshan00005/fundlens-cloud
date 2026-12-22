@@ -1,5 +1,6 @@
 """Run with streamlit run app.py from the repository root."""
 import json
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -241,33 +242,50 @@ if sandbox:
                "All baskets follow the same path. Risk-free assumption 0%. No benchmark.")
 elif market:
     nav = market["nav"][active]
-    start = st.session_state.get("start","2025-12-31")
+    start = st.session_state.get("start", date(2025, 12, 31))
+    end = nav.index.max().date()
     monthly = st.session_state.get("monthly",False)
     rf = st.session_state.get("rf",0.)
     if page=="Performance":
         c1,c2,c3 = st.columns(3)
-        choices = ["2025-11-03","2025-12-31","2026-09-30"]
-        start = c1.selectbox("Start",choices,index=choices.index(start),key="performance_start")
-        monthly = c2.selectbox("Cash flow", [False,True],index=int(monthly),format_func=lambda v:"Monthly SIP" if v else "Lump sum")
-        rf = c3.number_input("Annual risk-free assumption (%)",0.,30.,rf,0.25)
+        start = c1.date_input("Start", start, min_value=nav.index.min().date(), max_value=end,
+                              format="YYYY-MM-DD", key="performance_start",
+                              help="Investment starts on the first date with NAVs for every active fund.")
+        monthly = c2.selectbox("Cash flow", [False,True],index=int(monthly),format_func=lambda v:"Monthly SIP" if v else "Lump sum",key="performance_cash_flow")
+        rf = c3.number_input("Annual risk-free assumption (%)",0.,30.,rf,0.25,key="performance_rf")
         st.session_state.update(start=start,monthly=monthly,rf=rf)
-    requested = nav.loc[start:"2026-11-30"]
-    history,results = simulate(requested,{k:amounts[k] for k in active},monthly)
-    ref = market["proxy"][REFERENCE].reindex(history.index)
-    aligned = not ref.isna().any()
-    risks = risk(history.wealth,rf/100,ref if aligned else None)
-    context = ""
+    requested = nav.loc[pd.Timestamp(start):pd.Timestamp(end)]
+    common_dates = requested.dropna().index
+    aligned = False
+    if len(common_dates) < 2:
+        context = (f"Choose an earlier start in Performance. At least two common NAV dates are required "
+                   f"between {start:%d %b %Y} and {end:%d %b %Y}.")
+        assistant_meta["period_issue"] = context
+    else:
+        history,results = simulate(requested,{k:amounts[k] for k in active},monthly)
+        ref = market["proxy"][REFERENCE].reindex(history.index)
+        aligned = not ref.isna().any()
+        risks = risk(history.wealth,rf/100,ref if aligned else None)
+        context = ""
+        actual_start, actual_end = history.index[0].date(), history.index[-1].date()
+        if page == "Performance":
+            if actual_start != start:
+                st.caption(f"Requested {start:%d %b %Y}. First common NAV date: {actual_start:%d %b %Y}.")
+            st.caption(f"Investment period: {actual_start:%d %b %Y} – {actual_end:%d %b %Y}")
+            if len(history) < 21:
+                st.caption("Short period. Annualized figures can be misleading.")
+        if actual_start.isoformat() in benchmark["periods"] and actual_end.isoformat() == benchmark["end"]:
+            tri = benchmark["periods"][actual_start.isoformat()]
+            comparison = {"Nifty 500 TRI %":tri,"Portfolio TWR %":100*(history.wealth.iloc[-1]-1),
+                          "Difference pp":100*(history.wealth.iloc[-1]-1)-tri}
     report_inputs = pd.Series({
         "Cash flow": "Monthly SIP" if monthly else "Lump sum",
-        "Start": history.index[0].date(), "End": history.index[-1].date(),
-        "Shared observations": len(history), "Excluded observations": len(requested)-len(history),
+        "Requested start": start, "Effective start": actual_start if not history.empty else "Unavailable",
+        "End": actual_end if not history.empty else end,
+        "Shared observations": len(common_dates), "Excluded observations": len(requested)-len(common_dates),
         "Risk-free assumption": f"{rf:.2f}%",
         "Daily comparator": REFERENCE + " Direct Growth" if aligned else "Unavailable",
     }).to_frame("Value")
-    if start in benchmark["periods"] and str(history.index[0].date())==start and str(history.index[-1].date())==benchmark["end"]:
-        tri = benchmark["periods"][start]
-        comparison = {"Nifty 500 TRI %":tri,"Portfolio TWR %":100*(history.wealth.iloc[-1]-1),
-                      "Difference pp":100*(history.wealth.iloc[-1]-1)-tri}
 if nav_only:
     notes = "AMFI historical NAV simulation. Returns are fractions unless marked %. No advice."
     target = remember("nav_target", active[0], active)
@@ -303,6 +321,10 @@ panel(page, tools, assistant_meta)
 
 if nav_only:
     if page=="Overview":
+        if history.empty:
+            st.info(context)
+            table(fund_table)
+            st.stop()
         metrics({"Active funds":len(active),"Paid in":f"INR {results['Invested INR']:,.0f}",
                  "Final INR":f"{results['Final INR']:,.0f}","Absolute":f"{results['Absolute return']:.2%}"})
         st.subheader("Portfolio value and contributions")
@@ -361,6 +383,10 @@ if page=="Overview":
               "Period comparison":pd.Series(comparison).to_frame("Value"),"Scenario":scenario,"Sources":tools["sources"]()}
     if market:
         bundle["Simulation inputs"] = report_inputs
+        if history.empty:
+            st.info(context)
+            for label in ("Performance", "Risk", "Period comparison"):
+                bundle.pop(label)
     if not sandbox:
         bundle["Archive comparisons"] = evidence.set_index("fund")
     heading = "Hypothetical exercise" if sandbox else "Research candidate"

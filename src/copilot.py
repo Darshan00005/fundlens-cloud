@@ -93,7 +93,9 @@ def page_guide(meta):
         guide["performance"] = ("In **Performance**, adjust **Full-period growth before shock (%)** and "
             "**Midyear shock (%)**. Toggle **Monthly SIP** to repeat the builder amounts. These are hypothetical results.")
     else:
-        guide["performance"] = ("On **Performance**, choose a **Start** date and a **Cash flow**. "
+        guide["performance"] = ("On **Performance**, use the **Start** calendar and choose a **Cash flow**. "
+            "The first date with NAVs for all active funds is used on or after your selection. "
+            "Choose an earlier start if fewer than two common dates remain. "
             "Edit **Annual risk-free assumption (%)** for risk measures. **Portfolio vs Benchmark** "
             "compares growth, risk and drawdowns against the Axis Nifty 500 index fund NAV. "
             "Official Nifty 500 TRI period returns are separate. Scroll down to "
@@ -156,6 +158,8 @@ def ask(question, key, previous=None, guide=None):
 
 
 def brief(topic, frame, meta):
+    if topic in ("performance", "risk") and meta.get("period_issue"):
+        return meta["period_issue"]
     if frame.empty and topic!="overlap":
         return "No matching records are available for the current selection."
     if topic=="exposure":
