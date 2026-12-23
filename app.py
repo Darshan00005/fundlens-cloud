@@ -82,10 +82,6 @@ with st.sidebar:
         pair_limit = st.slider("Maximum overlap (%)", 0, 100, overlap_cap, key="screen_overlap")
         industry_limit = st.slider("Maximum sector weight (%)", 0, 100, sector_cap, key="screen_sector")
         st.session_state.selection_filters = capital, profile, count, pair_limit, industry_limit
-        matched_only = st.checkbox("Require archive matches", value=st.session_state.get("matched_only", False),
-                                   key="screen_matched_only")
-        st.session_state.matched_only = matched_only
-        st.caption("Screens all ten funds independently of the portfolio builder.")
         # Keep builder entries alive while their widgets are off screen.
         for i in range(len(funds)):
             key = f"{prefix}{i}"
@@ -104,15 +100,13 @@ def selection_view():
     st.title("Fund Selection")
     st.caption("These rankings are for a one-year investment horizon only.")
     try:
-        universe, baseline, ref, pending = evaluate(
+        universe, baseline, ref, _ = evaluate(
             h, market["nav"], market["proxy"][REFERENCE], dict(zip(evidence.fund, evidence.evidence)))
     except ValueError as error:
         st.warning(str(error))
         return
     size = {"Either": None, "Two": 2, "Three": 3}[count]
-    leaders, ranked = screen(universe, size, profile, pair_limit, industry_limit, matched_only=matched_only)
-    st.caption("Only funds with archive matches qualify." if matched_only else
-               "All ten supplied disclosures are included. Three independent archive comparisons remain pending.")
+    leaders, ranked = screen(universe, size, profile, pair_limit, industry_limit)
     passed = ranked[ranked.Reason == "Passed"]
     period = f"{ref.index[0]:%d %b %Y} – {ref.index[-1]:%d %b %Y}"
     st.write(f"**{profile}** · ₹{capital:,} lump sum · {period} · {len(ref)} common NAV dates")
@@ -127,9 +121,6 @@ def selection_view():
                    "maximum drawdown. Diversification uses overlap, industry concentration and stock HHI. "
                    "Consistency measures 63-observation wins against the Axis index fund. Costs are unscored "
                    "because comparable expense ratios are unavailable. Scores are relative, not probabilities.")
-        st.write("Pending independent comparison: " + ", ".join(pending))
-        st.caption("Other files matched by bytes or worksheet values. Eight validation warnings remain. "
-                   "Check current costs, Riskometers and longer performance histories before investing.")
     if leaders.empty:
         st.warning("No allocation passed. Review the exclusions below or change the limits.")
     else:
@@ -165,7 +156,7 @@ def selection_view():
             factors.columns = [f"Rank {i+1}" for i in range(len(leaders))]
             st.table(factors.round(1))
     with st.expander("Screening results and exclusions"):
-        st.caption("First reason per allocation. Pending comparisons only exclude a group when archive matches are required.")
+        st.caption("First reason per allocation.")
         st.write(" · ".join(f"{reason}: {n:,}" for reason,n in ranked.Reason.value_counts().items()))
         audit = ranked[["Reason","Score","Overlap","Sector","Sector weight","Return","Volatility"]].copy()
         audit["Archive comparison"] = ranked.Pending.map({True:"Pending",False:"Matched"})

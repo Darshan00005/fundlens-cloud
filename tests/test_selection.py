@@ -103,9 +103,12 @@ class SelectionTests(unittest.TestCase):
         app.sidebar.radio[0].set_value("Fund Selection").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("2,423 passed across 95 groups" in m.value for m in app.markdown))
-        app.sidebar.checkbox[0].check().run()
-        self.assertTrue(any("578 passed across 28 groups" in m.value for m in app.markdown))
-        app.sidebar.checkbox[0].uncheck().run()
+        self.assertFalse(app.sidebar.checkbox)
+        visible = "\n".join(item.value for item in [*app.caption, *app.markdown])
+        for removed in ("All ten supplied disclosures", "Screens all ten funds",
+                        "Pending independent comparison", "Other files matched by bytes",
+                        "Check current costs", "when archive matches are required"):
+            self.assertNotIn(removed, visible)
         app.sidebar.radio[1].set_value("Two").run()
         app.sidebar.number_input[0].set_value(99999).run()
         self.assertFalse(app.exception)

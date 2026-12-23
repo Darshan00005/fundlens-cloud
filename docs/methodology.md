@@ -42,7 +42,7 @@ This is a retrospective research exercise. Current holdings determine overlap an
 
 The grid assigns positive weights in 10 percentage point steps. Each of 45 pairs has nine allocations and each of 120 trios has 36. The amount scales the weights in rupees. The intended investment horizon is one year. Historical scores use the full sample from 3 November 2025 through 30 November 2026. Period returns cover those dates and do not forecast the next year.
 
-The default research screen accepts all ten supplied disclosures as provided by the owner. Three archive comparisons remain pending. Enabling **Require archive matches** removes those groups before computing percentiles, so scores can change between modes. Neither mode changes the archive evidence or approves production publication.
+The research screen uses all ten supplied disclosures. Three archive comparisons remain pending. Archive status is recorded separately and does not affect the dashboard rankings. The production publication checks remain in place.
 
 Allocations with undefined metrics are excluded. Limits apply to the highest normalized equity overlap of any pair and the largest disclosed industry weight across eligible stocks as a percentage of total NAV. Unclassified equity is retained as a separate bucket. Industry labels can differ across fund houses.
 
