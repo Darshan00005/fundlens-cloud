@@ -42,6 +42,13 @@ Open [localhost:8501](http://localhost:8501). The dev container creates the envi
 | Overlap | Choose two funds and inspect each common stock’s contribution to both measures. |
 | Performance | Pick any start date from 3 November 2025 through 30 November 2026 for a lump sum or monthly SIP. **Portfolio vs Benchmark** compares growth, drawdowns and risk against the Axis index fund. |
 | Scenarios | Apply a percentage shock to one industry or move capital between funds and inspect the change in allocation. |
+| Fund Selection | Screen two- and three-fund portfolios, inspect the three highest-ranked groups and compare them with the equal-weight portfolio and the Axis index fund. |
+
+### Screening a smaller portfolio
+
+Open **Fund Selection** and choose an amount, risk preference, fund count and limits for sector exposure and pairwise overlap. The screen tests 4,725 allocations across 165 groups in 10% steps. It excludes combinations with unresolved archive comparisons from the shortlist. Expand **Screening results and exclusions** to inspect individual outcomes.
+
+Changing the amount scales the rupee allocations. The horizon checks whether a full historical window exists. It does not extrapolate a multi-year record from the available data. The score reflects the chosen priorities and the observed sample. Short histories, selection bias and missing comparable expense ratios limit its use for investment decisions. See [screening methodology](docs/methodology.md#fund-selection).
 
 ### Interpreting the results
 
@@ -59,6 +66,7 @@ The [methodology](docs/methodology.md) documents the formulas, eligibility rules
 | [streamlit_app.py](streamlit_app.py) | Selects the build and verifies the required files against [SHA-256 pins](preview_hashes.json) before opening the dashboard. |
 | [app.py](app.py) | Manages the portfolio builder, navigation, charts and session state. |
 | [src/exposure.py](src/exposure.py) | Validates the holdings snapshot, aggregates securities and calculates overlap, concentration and stress impacts. |
+| [src/selection.py](src/selection.py) | Evaluates allocation combinations, enforces eligibility rules and scores the remaining candidates. |
 | [src/market.py](src/market.py) and [src/performance.py](src/performance.py) | Load checked market data, align observations, simulate investments and calculate returns and risk. |
 | [src/copilot.py](src/copilot.py) | Routes questions to page guidance, portfolio calculations or general chat. |
 | [src/research.py](src/research.py) | Formats display labels and generates the downloadable HTML report. |
@@ -79,7 +87,7 @@ Gemini receives the question, a page guide and limited previous context. Portfol
 
 ## Verify the build
 
-Run the [repository checks](tests/test_preview.py) from the project root with the environment activated.
+Run the [preview checks](tests/test_preview.py) and [selection checks](tests/test_selection.py) from the project root with the environment activated.
 
 ```bash
 python -m unittest discover -s tests -v

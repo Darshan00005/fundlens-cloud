@@ -7,7 +7,7 @@ import streamlit as st
 
 MODEL = "gemini-3.5-flash-lite"
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-TOOLS = {"exposure","overlap","performance","risk","scenario","sources"}
+TOOLS = {"exposure","overlap","performance","risk","scenario","sources","selection"}
 PROMPT = """You are the assistant in FundLens, powered by Google Gemini.
 Respond in the user's language. Choose exactly one of the following formats.
 For app navigation, questions about this page, instructions or requests to change
@@ -21,7 +21,8 @@ reply CHAT: followed by a short helpful plain text answer. Greet the user natura
 Use words without numbers, price quotes, links, predictions or investment advice.
 For a question about the user's actual dashboard, return ONLY a tool name:
 exposure (top direct holdings), overlap (selected fund pair), performance (returns,
-XIRR and value), risk (risk statistics), scenario (selected shock), sources (data origin).
+XIRR and value), risk (risk statistics), scenario (selected shock), sources (data origin),
+selection (explain screened fund groups and historical ranking, never recommend purchases).
 Python calculates these. Never claim to see portfolio data or infer the user's results.
 For follow-ups explain the last subject conceptually without making portfolio claims.
 If a request needs unavailable information, say so briefly using CHAT:.
@@ -51,7 +52,7 @@ UNVERIFIED = re.compile(r"[\d%\u20b9$\u20ac\u00a3<>]|https?://|www\.|"
     r"\b(?:you should|I recommend|buy now|sell now|guaranteed|you hold|you own)\b",re.I)
 
 
-PAGES = ("Overview", "Exposures", "Overlap", "Performance", "Scenarios")
+PAGES = ("Overview", "Exposures", "Overlap", "Performance", "Scenarios", "Fund Selection")
 BUILDER = ("Open the left sidebar and scroll to **Portfolio builder**. Select the amount under a fund, "
            "type the new INR amount and press Enter. Repeat for other funds. The portfolio total is "
            "the sum of these amounts. There is no separate total field. Set a fund to zero to exclude "
@@ -64,6 +65,14 @@ def page_guide(meta):
     if page not in PAGES:
         return {}
     guide = {"builder": BUILDER}
+    if meta.get("selection_enabled") or page == "Fund Selection":
+        guide["selection"] = ("Open **Fund Selection**. In the sidebar set investment amount, horizon, "
+            "risk preference, fund count and limits. Choose a rank to inspect its allocation and trade-offs. "
+            "The horizon is a context check only. The screen uses the full historical sample.")
+    if page == "Fund Selection":
+        guide["here"] = "You're on **Fund Selection**. " + guide["selection"].split(". ",1)[1]
+        guide["builder"] = "Switch to **Overview** first. " + BUILDER
+        return guide
     if meta.get("count") == 0:
         guide["here"] = f"You're on **{page}**. Add a positive amount to see results. " + BUILDER
         return guide
@@ -158,6 +167,16 @@ def ask(question, key, previous=None, guide=None):
 
 
 def brief(topic, frame, meta):
+    if topic == "selection":
+        from src.selection import explain
+        if frame.empty:
+            return "No allocation passed. Open **Screening results and exclusions** to review the filters."
+        lines = [f"**{meta['profile']} · {meta['period']}**",
+                 "Historical screen only. Scores do not predict returns or establish suitability."]
+        for rank, (_, row) in enumerate(frame.iterrows(), 1):
+            mix = " + ".join(f"{w}% {f}" for f,w in zip(row.Funds,row.Weights))
+            lines.append(f"**Rank {rank} · {row.Score:.1f}/100** — {mix}. {explain(row)}")
+        return "\n\n".join(lines)
     if topic in ("performance", "risk") and meta.get("period_issue"):
         return meta["period_issue"]
     if frame.empty and topic!="overlap":
@@ -230,6 +249,10 @@ def respond(question, tools, meta, key=None, previous=None):
     if meta.get("count")==0 and guide:
         return "help:here", guide["here"]
     if topic not in tools:
+        if meta.get("page") == "Fund Selection":
+            return "help:here", guide["here"]
+        if topic == "selection":
+            return "help:selection", guide.get("selection", "Fund Selection requires holdings and historical NAVs.")
         return "guard", "Stock questions require holdings data. This workspace has NAV data only."
     return topic, brief(topic, tools[topic](), meta)
 
@@ -293,8 +316,9 @@ def panel(page, tools, meta):
         history=st.container(key="fundlens_history", border=False, height=320, autoscroll=True)
         suggestion={"Overview":"How do I change my portfolio value?", "Exposures":"Show my largest holdings",
                     "Overlap":"Compare the selected funds' overlap", "Performance":"Show my risk metrics",
-                    "Scenarios":"Explain the current shock"}[page]
-        if "exposure" not in tools and page not in ("Performance","Scenarios"):
+                    "Scenarios":"Explain the current shock",
+                    "Fund Selection":"Explain the shortlist and its trade-offs"}[page]
+        if "exposure" not in tools and page not in ("Performance","Scenarios","Fund Selection"):
             suggestion="What is my return?"
         if not tools:
             suggestion="How do I change my portfolio value?"

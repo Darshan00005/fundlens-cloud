@@ -13,6 +13,7 @@ from src.market import load_market, REFERENCE
 from src.performance import benchmark_comparison, risk, rolling, simulate
 from src.research import HEADERS, display_frame, report
 from src.copilot import panel
+from src.selection import FACTORS, PROFILES, evaluate, explain, screen
 
 st.set_page_config(page_title="FundLens | Portfolio research", layout="wide")
 st.markdown("""<style>
@@ -61,19 +62,133 @@ else:
     benchmark = (json.loads(benchmark_path.read_text(encoding="utf-8-sig")) if benchmark_path.is_file()
                  else {"periods":{}, "source":"Index period data excluded from package."})
 funds = sorted(market['nav']) if nav_only else sorted(h.fund_name.unique())
+pages = ["Overview","Exposures","Overlap","Performance","Scenarios"]
+if not sandbox and not nav_only and market:
+    pages.append("Fund Selection")
 with st.sidebar:
     st.title("FundLens")
     st.caption("RESEARCH WORKSPACE   /   INDIA")
-    page = st.radio("Workspace",["Overview","Exposures","Overlap","Performance","Scenarios"], label_visibility="collapsed")
+    page = st.radio("Workspace",pages, label_visibility="collapsed")
     st.divider()
-    st.subheader("Portfolio builder")
-    st.caption("Demo starts at INR 10,000 per fund. Set zero to exclude.")
     prefix = "nav_amount" if nav_only else "amount"
-    if st.button("Reset demo"):
+    if page == "Fund Selection":
+        st.subheader("Selection criteria")
+        saved = st.session_state.get("screen_settings", (100_000, 5, "Balanced", "Either", 20, 25))
+        capital = st.number_input("Investment amount (₹)", 1, 1_000_000_000, saved[0], 1000, key="screen_amount")
+        horizon = st.number_input("Investment horizon (years)", 1, 30, saved[1], key="screen_years")
+        profile = st.selectbox("Risk preference", list(PROFILES), index=list(PROFILES).index(saved[2]), key="screen_profile")
+        sizes = ["Either", "Two", "Three"]
+        count = st.radio("Number of funds", sizes, index=sizes.index(saved[3]), horizontal=True, key="screen_count")
+        pair_limit = st.slider("Maximum overlap (%)", 0, 100, saved[4], key="screen_overlap")
+        industry_limit = st.slider("Maximum sector weight (%)", 0, 100, saved[5], key="screen_sector")
+        st.session_state.screen_settings = capital, horizon, profile, count, pair_limit, industry_limit
+        st.caption("Screens all ten funds independently of the portfolio builder.")
+        # Keep builder entries alive while their widgets are off screen.
         for i in range(len(funds)):
-            st.session_state[f"{prefix}{i}"] = 10000
-    amounts = {f:st.number_input(f,0,1000000000,10000,1000,key=f"{prefix}{i}") for i,f in enumerate(funds)}
+            key = f"{prefix}{i}"
+            if key in st.session_state:
+                st.session_state[key] = st.session_state[key]
+    else:
+        st.subheader("Portfolio builder")
+        st.caption("Demo starts at INR 10,000 per fund. Set zero to exclude.")
+        if st.button("Reset demo"):
+            for i in range(len(funds)):
+                st.session_state[f"{prefix}{i}"] = 10000
+        amounts = {f:st.number_input(f,0,1000000000,10000,1000,key=f"{prefix}{i}") for i,f in enumerate(funds)}
+
+
+def selection_view():
+    st.title("Fund Selection")
+    st.caption("Historical research screen · 30 November 2026 holdings · No investment advice")
+    try:
+        universe, baseline, ref, pending = evaluate(
+            h, market["nav"], market["proxy"][REFERENCE], dict(zip(evidence.fund, evidence.evidence)))
+    except ValueError as error:
+        st.warning(str(error))
+        return
+    size = {"Either": None, "Two": 2, "Three": 3}[count]
+    leaders, ranked = screen(universe, size, profile, pair_limit, industry_limit)
+    passed = ranked[ranked.Reason == "Passed"]
+    period = f"{ref.index[0]:%d %b %Y} – {ref.index[-1]:%d %b %Y}"
+    st.write(f"**{profile}** · ₹{capital:,} lump sum · {period} · {len(ref)} common NAV dates")
+    st.caption(f"Rankings use {(ref.index[-1]-ref.index[0]).days/365:.2f} years of history with hindsight. "
+               "The horizon checks data coverage only. Scores do not forecast returns.")
+    horizon_end = ref.index[0] + pd.DateOffset(years=horizon)
+    if horizon_end > ref.index[-1]:
+        st.caption(f"No complete {horizon}-year period is available. "
+                   "Longer-term performance and suitability remain untested.")
+    st.write(f"**{ranked.Funds.nunique()} fund groups** · {len(ranked):,} allocations tested · "
+             f"{len(passed):,} passed across {passed.Funds.nunique()} groups")
+    with st.expander("How the screen works"):
+        st.write("Each fund receives at least 10%, in 10% steps. The score combines historical "
+                 "percentile ranks across eligible allocations. Only the best passing mix per group appears.")
+        st.write(" · ".join(f"{label} {weight/sum(PROFILES[profile]):.1%}"
+                            for label, weight in zip(FACTORS, PROFILES[profile])))
+        st.caption("Risk-adjusted uses Sharpe and Sortino at 0% risk-free. Downside uses volatility and "
+                   "maximum drawdown. Diversification uses overlap, industry concentration and stock HHI. "
+                   "Consistency measures 63-observation wins against the Axis index fund. Costs are unscored "
+                   "because comparable expense ratios are unavailable. Scores are relative, not probabilities.")
+        st.write("Excluded pending archive comparison: " + ", ".join(pending))
+        st.caption("Other files matched by bytes or worksheet values. Eight validation warnings remain. "
+                   "Check current costs, Riskometers and longer performance histories before investing.")
+    if leaders.empty:
+        st.warning("No allocation passed. Review the exclusions below or change the limits.")
+    else:
+        st.subheader("Shortlist")
+        for rank, (_, row) in enumerate(leaders.iterrows(), 1):
+            st.markdown(f"**{rank}. {row.Score:.1f} / 100**  ·  " +
+                        " + ".join(f"{w}% {f}" for f, w in zip(row.Funds, row.Weights)))
+        choice = st.radio("Inspect candidate", list(range(1, len(leaders)+1)),
+                          format_func=lambda i: f"Rank {i}", horizontal=True)
+        selected = leaders.iloc[choice-1]
+        allocation = pd.DataFrame({"Fund":selected.Funds, "Weight (%)":selected.Weights,
+                                   "Amount (₹)":[capital*w/100 for w in selected.Weights]})
+        st.dataframe(allocation, hide_index=True, width="stretch")
+        st.write(explain(selected))
+        if horizon_end <= ref.index[-1]:
+            end_date = ref.index[ref.index.searchsorted(horizon_end)]
+            prices = market["nav"].loc[[ref.index[0],end_date],list(selected.Funds)]
+            gain = (prices.iloc[1]/prices.iloc[0]-1).dot(selected.Weights)
+            st.caption(f"First complete {horizon}-year window through {end_date:%d %b %Y}: "
+                       f"{gain:.2f}% vs {ref.loc[end_date]/ref.iloc[0]-1:.2%} for the index fund.")
+        st.subheader("Against the original ten and the index fund")
+        st.caption(f"{REFERENCE} Direct Growth NAV · Equal initial weights for the ten-fund portfolio. "
+                   "Snapshot concentration and historical returns are measured separately.")
+        bench = risk(ref)
+        reference = {"Return":100*(ref.iloc[-1]/ref.iloc[0]-1), "Excess pp":0,
+                     "Volatility":100*bench["Volatility"], "Drawdown":100*bench["Max drawdown"],
+                     "Sharpe":bench["Sharpe"], "Sortino":bench["Sortino"]}
+        labels = {"Return":"Period return", "Excess pp":"Excess return (pp)",
+                  "Volatility":"Annualized volatility","Drawdown":"Max drawdown",
+                  "Sharpe":"Sharpe", "Sortino":"Sortino", "Win rate":"Rolling win rate",
+                  "Overlap":"Max equity overlap", "Sector weight":"Largest industry", "Top ten":"Top ten stocks"}
+        def column(row):
+            return ["—" if pd.isna(row.get(k)) else f"{row[k]:.2f}" +
+                    ("" if k in ("Sharpe","Sortino","Excess pp") else "%") for k in labels]
+        st.table(pd.DataFrame({f"Rank {choice}":column(selected), "Equal ten":column(baseline),
+                               "Index fund":column(reference)}, index=list(labels.values())))
+        with st.expander("Compare score components"):
+            factors = leaders[list(FACTORS)].T
+            factors.columns = [f"Rank {i+1}" for i in range(len(leaders))]
+            st.table(factors.round(1))
+    with st.expander("Screening results and exclusions"):
+        st.caption("First reason per allocation. Archive checks take priority over numerical limits.")
+        st.write(" · ".join(f"{reason}: {n:,}" for reason,n in ranked.Reason.value_counts().items()))
+        audit = ranked[["Reason","Score","Overlap","Sector","Sector weight","Return","Volatility"]].copy()
+        audit.insert(0, "Allocation", [" + ".join(f"{w}% {f}" for f,w in zip(group,weights))
+                                      for group,weights in zip(ranked.Funds,ranked.Weights)])
+        st.dataframe(audit.round(2), hide_index=True, width="stretch")
+    panel(page, {"selection":lambda: leaders},
+          {"page":page, "count":len(funds), "total":capital, "demo":False,
+           "period":period, "profile":profile, "selection_enabled":True})
+
+
+if page == "Fund Selection":
+    selection_view()
+    st.stop()
+
 assistant_meta = {"page":page, "count":sum(v>0 for v in amounts.values()),
+                  "selection_enabled":"Fund Selection" in pages,
                   "total":sum(amounts.values()), "demo":sandbox,
                   "nav_only":bool(nav_only), "has_history":sandbox or bool(market)}
 if not assistant_meta["total"]:

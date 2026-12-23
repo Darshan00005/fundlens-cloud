@@ -36,6 +36,28 @@ The scatter plot shows one point per series. The horizontal axis is annualized v
 
 The indicator subtracts the index fund return from the portfolio return, in percentage points. Positive and negative differences indicate outperformance and underperformance respectively. Differences rounding to zero at two decimals are shown as matched. A missing comparator observation suppresses the daily comparison. Official Nifty 500 TRI figures are separate period observations and never fill gaps in the NAV series.
 
+### Fund selection
+
+This is a retrospective research exercise. Current holdings determine overlap and concentration. A separate historical buy-and-hold simulation uses the full set of dates with NAVs for all ten schemes, independent of Performance and the sidebar builder. Every candidate and the equal-weight baseline use the same dates. Missing Axis Nifty 500 Index Fund Direct Growth NAV on any of those dates blocks screening. No daily TRI series is inferred.
+
+The grid assigns positive weights in 10 percentage point steps. Each of 45 pairs has nine allocations and each of 120 trios has 36. The amount scales the weights in rupees. The requested horizon checks coverage independently of the ranking. Where available, the additional horizon return measures the first investment through the first shared date on or after its anniversary.
+
+Any fund without a byte match or worksheet-value match in the archive log disqualifies the whole group. This filter does not confer publication approval. Allocations with undefined metrics are excluded. Limits apply to the highest normalized equity overlap of any pair and the largest disclosed industry weight across eligible stocks as a percentage of total NAV. Unclassified equity is retained as a separate bucket. Industry labels can differ across fund houses.
+
+Each component uses percentile ranks across all source-eligible, finite allocations before user filters. Higher is better after reversing lower-is-better measures. Percentile = 100 × (average rank − 1) / (peer count − 1), with ties after rounding to ten decimals. Metrics within a factor have equal weight.
+
+| Factor | Measures | Balanced | Lower risk | Higher risk |
+| --- | --- | ---: | ---: | ---: |
+| Risk-adjusted | Sharpe and Sortino using a fixed 0% risk-free assumption | 25 | 20 | 25 |
+| Downside | Smaller drawdown magnitude and lower annualized volatility | 20 | 35 | 10 |
+| Diversification | Lower maximum pair overlap, largest industry weight and eligible stock HHI | 20 | 20 | 15 |
+| Consistency | Fraction of overlapping 63-session returns exceeding the index fund by more than 1e-12 in fractional return | 15 | 10 | 15 |
+| Excess return | Period return less the index fund return | 10 | 5 | 25 |
+
+The score divides the weighted sum by 90. Comparable expense ratios are unavailable, so no cost score is assigned. Fund costs already affect NAVs. The weights are illustrative preferences. Lower risk is relative to this equity universe. Neither the profiles nor the chosen horizon establish suitability.
+
+After applying count and exposure limits, keep the highest scoring allocation per distinct group, then show up to three groups. Ties favor lower volatility, then alphabetical fund tuples and ascending weight tuples. The audit shows the first failed check. Passing allocations can still rank below the shortlist. The overlapping windows are dependent and the screen uses the same short sample to select and evaluate allocations. No out-of-sample performance has been demonstrated.
+
 ### Two ways to measure overlap
 
 Use positive direct equity with a validated, nonblank canonical ISIN. Include domestic, foreign and arbitrage cash equities. Exclude debt, cash or repo, derivatives even if their underlying ISIN matches, fund units, REITs, liabilities, invalid or missing identifiers and nonpositive weights. Apply these rules before adding duplicate rows for the same fund and ISIN. A missing calculated NAV weight stops analysis. A missing reported percentage does not prevent calculation from market value and NAV.
