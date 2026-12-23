@@ -66,9 +66,9 @@ def page_guide(meta):
         return {}
     guide = {"builder": BUILDER}
     if meta.get("selection_enabled") or page == "Fund Selection":
-        guide["selection"] = ("Open **Fund Selection**. In the sidebar set investment amount, horizon, "
+        guide["selection"] = ("Open **Fund Selection**. In the sidebar set investment amount, "
             "risk preference, fund count and limits. Choose a rank to inspect its allocation and trade-offs. "
-            "The horizon is a context check only. The screen uses the full historical sample.")
+            "The investment horizon is fixed at one year. The screen uses the full historical sample.")
     if page == "Fund Selection":
         guide["here"] = "You're on **Fund Selection**. " + guide["selection"].split(". ",1)[1]
         guide["builder"] = "Switch to **Overview** first. " + BUILDER

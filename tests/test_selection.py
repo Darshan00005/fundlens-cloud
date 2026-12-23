@@ -37,7 +37,7 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(row.Pending, bool(set(row.Funds).intersection(self.pending)))
         for size in (2, 3, None):
             for profile in PROFILES:
-                top, audit = screen(self.results, size, profile, 20, 25)
+                top, audit = screen(self.results, size, profile, 20, 25, matched_only=True)
                 self.assertEqual(top.Funds.nunique(), 3)
                 self.assertFalse(top.Pending.any())
                 self.assertTrue((top.Overlap <= 20).all())
@@ -47,6 +47,16 @@ class SelectionTests(unittest.TestCase):
                 if size:
                     self.assertTrue(top.Funds.str.len().eq(size).all())
                 self.assertTrue(audit[audit.Pending].Score.isna().all())
+
+    def test_supplied_disclosures_qualify_without_changing_evidence(self):
+        _, audit = screen(self.results, None, "Balanced", 100, 100)
+        self.assertEqual(audit[audit.Reason == "Passed"].Funds.nunique(), 165)
+        self.assertTrue(audit[audit.Pending].Score.notna().all())
+        _, strict = screen(self.results, None, "Balanced", 100, 100, matched_only=True)
+        self.assertEqual(strict[strict.Reason == "Passed"].Funds.nunique(), 56)
+        self.assertTrue(audit.Pending.sort_index().equals(strict.Pending.sort_index()))
+        with self.assertRaises(ValueError):
+            evaluate(self.h, self.nav, self.proxy, {})
 
     def test_direct_reconstruction(self):
         top, _ = screen(self.results, None, "Balanced", 20, 25)
@@ -92,11 +102,17 @@ class SelectionTests(unittest.TestCase):
         app.sidebar.number_input[0].set_value(12345).run()
         app.sidebar.radio[0].set_value("Fund Selection").run()
         self.assertFalse(app.exception)
+        self.assertTrue(any("2,423 passed across 95 groups" in m.value for m in app.markdown))
+        app.sidebar.checkbox[0].check().run()
+        self.assertTrue(any("578 passed across 28 groups" in m.value for m in app.markdown))
+        app.sidebar.checkbox[0].uncheck().run()
         app.sidebar.radio[1].set_value("Two").run()
         app.sidebar.number_input[0].set_value(99999).run()
-        app.sidebar.number_input[1].set_value(1).run()
         self.assertFalse(app.exception)
-        self.assertTrue(any("First complete 1-year window" in c.value for c in app.caption))
+        self.assertEqual([w.label for w in app.sidebar.number_input], ["Investment amount (₹)"])
+        self.assertTrue(any("one-year investment horizon only" in c.value for c in app.caption))
+        self.assertFalse(any(c.value.startswith(("Historical research screen", "Rankings use", "No complete"))
+                             for c in app.caption))
         self.assertEqual(len(app.dataframe[0].value), 2)
         self.assertAlmostEqual(app.dataframe[0].value.iloc[:,2].sum(), 99999)
         app.sidebar.slider[1].set_value(0).run()

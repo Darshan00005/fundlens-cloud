@@ -87,7 +87,9 @@ def evaluate(holdings, nav, reference, evidence):
                         ignore_index=True)
     baseline = metrics.iloc[-1].copy()
     results = metrics.iloc[:-1].copy()
-    pending = [f for f in funds if evidence.get(f) not in MATCHED]
+    if any(evidence.get(f) not in MATCHED | {"Pending"} for f in funds):
+        raise ValueError("Missing or unknown disclosure evidence. Check the archive log.")
+    pending = [f for f in funds if evidence[f] == "Pending"]
     results["Pending"] = grid[pending].sum(axis=1) > 0
     results["Funds"] = [tuple(k for k, w in zip(funds, row) if w)
                         for row in grid.itertuples(index=False, name=None)]
@@ -96,12 +98,13 @@ def evaluate(holdings, nav, reference, evidence):
     return results, baseline, ref, pending
 
 
-def screen(results, size, profile, overlap_limit, sector_limit):
+def screen(results, size, profile, overlap_limit, sector_limit, *, matched_only=False):
     """Rank a fixed peer set before applying user limits. Keep one mix per group."""
     if size not in (2, 3, None) or not all(0 <= v <= 100 for v in (overlap_limit, sector_limit)):
         raise ValueError("Invalid screen limits")
     ranked = results.copy()
-    valid = (~ranked.Pending & np.isfinite(ranked.select_dtypes("number")).all(axis=1))
+    excluded = ranked.Pending & matched_only
+    valid = ~excluded & np.isfinite(ranked.select_dtypes("number")).all(axis=1)
     peers = ranked.loc[valid]
 
     def percentile(field, lower=False):
@@ -118,7 +121,7 @@ def screen(results, size, profile, overlap_limit, sector_limit):
     if size:
         ranked = ranked[ranked.Funds.str.len() == size].copy()
     ranked["Reason"] = np.select(
-        [ranked.Pending, ranked.Score.isna(), ranked.Overlap > overlap_limit + 1e-10,
+        [excluded.loc[ranked.index], ranked.Score.isna(), ranked.Overlap > overlap_limit + 1e-10,
          ranked["Sector weight"] > sector_limit + 1e-10],
         ["Archive pending", "Insufficient metrics", "Overlap above limit", "Sector above limit"],
         default="Passed")
@@ -133,4 +136,5 @@ def explain(row):
     return (f"Strongest factor: {factors.idxmax()} ({factors.max():.1f}/100). "
             f"Weakest factor: {factors.idxmin()} ({factors.min():.1f}/100). "
             f"Maximum pair overlap was {row.Overlap:.2f}%. "
-            f"The largest eligible industry was {row.Sector} at {row['Sector weight']:.2f}% of NAV.")
+            f"The largest eligible industry was {row.Sector} at {row['Sector weight']:.2f}% of NAV."
+            + (" This group includes supplied data awaiting independent archive comparison." if row.Pending else ""))

@@ -73,15 +73,18 @@ with st.sidebar:
     prefix = "nav_amount" if nav_only else "amount"
     if page == "Fund Selection":
         st.subheader("Selection criteria")
-        saved = st.session_state.get("screen_settings", (100_000, 5, "Balanced", "Either", 20, 25))
-        capital = st.number_input("Investment amount (₹)", 1, 1_000_000_000, saved[0], 1000, key="screen_amount")
-        horizon = st.number_input("Investment horizon (years)", 1, 30, saved[1], key="screen_years")
-        profile = st.selectbox("Risk preference", list(PROFILES), index=list(PROFILES).index(saved[2]), key="screen_profile")
+        amount, preference, size, overlap_cap, sector_cap = st.session_state.get(
+            "selection_filters", (100_000, "Balanced", "Either", 20, 25))
+        capital = st.number_input("Investment amount (₹)", 1, 1_000_000_000, amount, 1000, key="screen_amount")
+        profile = st.selectbox("Risk preference", list(PROFILES), index=list(PROFILES).index(preference), key="screen_profile")
         sizes = ["Either", "Two", "Three"]
-        count = st.radio("Number of funds", sizes, index=sizes.index(saved[3]), horizontal=True, key="screen_count")
-        pair_limit = st.slider("Maximum overlap (%)", 0, 100, saved[4], key="screen_overlap")
-        industry_limit = st.slider("Maximum sector weight (%)", 0, 100, saved[5], key="screen_sector")
-        st.session_state.screen_settings = capital, horizon, profile, count, pair_limit, industry_limit
+        count = st.radio("Number of funds", sizes, index=sizes.index(size), horizontal=True, key="screen_count")
+        pair_limit = st.slider("Maximum overlap (%)", 0, 100, overlap_cap, key="screen_overlap")
+        industry_limit = st.slider("Maximum sector weight (%)", 0, 100, sector_cap, key="screen_sector")
+        st.session_state.selection_filters = capital, profile, count, pair_limit, industry_limit
+        matched_only = st.checkbox("Require archive matches", value=st.session_state.get("matched_only", False),
+                                   key="screen_matched_only")
+        st.session_state.matched_only = matched_only
         st.caption("Screens all ten funds independently of the portfolio builder.")
         # Keep builder entries alive while their widgets are off screen.
         for i in range(len(funds)):
@@ -99,7 +102,7 @@ with st.sidebar:
 
 def selection_view():
     st.title("Fund Selection")
-    st.caption("Historical research screen · 30 November 2026 holdings · No investment advice")
+    st.caption("These rankings are for a one-year investment horizon only.")
     try:
         universe, baseline, ref, pending = evaluate(
             h, market["nav"], market["proxy"][REFERENCE], dict(zip(evidence.fund, evidence.evidence)))
@@ -107,16 +110,12 @@ def selection_view():
         st.warning(str(error))
         return
     size = {"Either": None, "Two": 2, "Three": 3}[count]
-    leaders, ranked = screen(universe, size, profile, pair_limit, industry_limit)
+    leaders, ranked = screen(universe, size, profile, pair_limit, industry_limit, matched_only=matched_only)
+    st.caption("Only funds with archive matches qualify." if matched_only else
+               "All ten supplied disclosures are included. Three independent archive comparisons remain pending.")
     passed = ranked[ranked.Reason == "Passed"]
     period = f"{ref.index[0]:%d %b %Y} – {ref.index[-1]:%d %b %Y}"
     st.write(f"**{profile}** · ₹{capital:,} lump sum · {period} · {len(ref)} common NAV dates")
-    st.caption(f"Rankings use {(ref.index[-1]-ref.index[0]).days/365:.2f} years of history with hindsight. "
-               "The horizon checks data coverage only. Scores do not forecast returns.")
-    horizon_end = ref.index[0] + pd.DateOffset(years=horizon)
-    if horizon_end > ref.index[-1]:
-        st.caption(f"No complete {horizon}-year period is available. "
-                   "Longer-term performance and suitability remain untested.")
     st.write(f"**{ranked.Funds.nunique()} fund groups** · {len(ranked):,} allocations tested · "
              f"{len(passed):,} passed across {passed.Funds.nunique()} groups")
     with st.expander("How the screen works"):
@@ -128,7 +127,7 @@ def selection_view():
                    "maximum drawdown. Diversification uses overlap, industry concentration and stock HHI. "
                    "Consistency measures 63-observation wins against the Axis index fund. Costs are unscored "
                    "because comparable expense ratios are unavailable. Scores are relative, not probabilities.")
-        st.write("Excluded pending archive comparison: " + ", ".join(pending))
+        st.write("Pending independent comparison: " + ", ".join(pending))
         st.caption("Other files matched by bytes or worksheet values. Eight validation warnings remain. "
                    "Check current costs, Riskometers and longer performance histories before investing.")
     if leaders.empty:
@@ -145,12 +144,6 @@ def selection_view():
                                    "Amount (₹)":[capital*w/100 for w in selected.Weights]})
         st.dataframe(allocation, hide_index=True, width="stretch")
         st.write(explain(selected))
-        if horizon_end <= ref.index[-1]:
-            end_date = ref.index[ref.index.searchsorted(horizon_end)]
-            prices = market["nav"].loc[[ref.index[0],end_date],list(selected.Funds)]
-            gain = (prices.iloc[1]/prices.iloc[0]-1).dot(selected.Weights)
-            st.caption(f"First complete {horizon}-year window through {end_date:%d %b %Y}: "
-                       f"{gain:.2f}% vs {ref.loc[end_date]/ref.iloc[0]-1:.2%} for the index fund.")
         st.subheader("Against the original ten and the index fund")
         st.caption(f"{REFERENCE} Direct Growth NAV · Equal initial weights for the ten-fund portfolio. "
                    "Snapshot concentration and historical returns are measured separately.")
@@ -172,9 +165,10 @@ def selection_view():
             factors.columns = [f"Rank {i+1}" for i in range(len(leaders))]
             st.table(factors.round(1))
     with st.expander("Screening results and exclusions"):
-        st.caption("First reason per allocation. Archive checks take priority over numerical limits.")
+        st.caption("First reason per allocation. Pending comparisons only exclude a group when archive matches are required.")
         st.write(" · ".join(f"{reason}: {n:,}" for reason,n in ranked.Reason.value_counts().items()))
         audit = ranked[["Reason","Score","Overlap","Sector","Sector weight","Return","Volatility"]].copy()
+        audit["Archive comparison"] = ranked.Pending.map({True:"Pending",False:"Matched"})
         audit.insert(0, "Allocation", [" + ".join(f"{w}% {f}" for f,w in zip(group,weights))
                                       for group,weights in zip(ranked.Funds,ranked.Weights)])
         st.dataframe(audit.round(2), hide_index=True, width="stretch")

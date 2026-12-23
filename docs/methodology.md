@@ -40,9 +40,11 @@ The indicator subtracts the index fund return from the portfolio return, in perc
 
 This is a retrospective research exercise. Current holdings determine overlap and concentration. A separate historical buy-and-hold simulation uses the full set of dates with NAVs for all ten schemes, independent of Performance and the sidebar builder. Every candidate and the equal-weight baseline use the same dates. Missing Axis Nifty 500 Index Fund Direct Growth NAV on any of those dates blocks screening. No daily TRI series is inferred.
 
-The grid assigns positive weights in 10 percentage point steps. Each of 45 pairs has nine allocations and each of 120 trios has 36. The amount scales the weights in rupees. The requested horizon checks coverage independently of the ranking. Where available, the additional horizon return measures the first investment through the first shared date on or after its anniversary.
+The grid assigns positive weights in 10 percentage point steps. Each of 45 pairs has nine allocations and each of 120 trios has 36. The amount scales the weights in rupees. The intended investment horizon is one year. Historical scores use the full sample from 3 November 2025 through 30 November 2026. Period returns cover those dates and do not forecast the next year.
 
-Any fund without a byte match or worksheet-value match in the archive log disqualifies the whole group. This filter does not confer publication approval. Allocations with undefined metrics are excluded. Limits apply to the highest normalized equity overlap of any pair and the largest disclosed industry weight across eligible stocks as a percentage of total NAV. Unclassified equity is retained as a separate bucket. Industry labels can differ across fund houses.
+The default research screen accepts all ten supplied disclosures as provided by the owner. Three archive comparisons remain pending. Enabling **Require archive matches** removes those groups before computing percentiles, so scores can change between modes. Neither mode changes the archive evidence or approves production publication.
+
+Allocations with undefined metrics are excluded. Limits apply to the highest normalized equity overlap of any pair and the largest disclosed industry weight across eligible stocks as a percentage of total NAV. Unclassified equity is retained as a separate bucket. Industry labels can differ across fund houses.
 
 Each component uses percentile ranks across all source-eligible, finite allocations before user filters. Higher is better after reversing lower-is-better measures. Percentile = 100 × (average rank − 1) / (peer count − 1), with ties after rounding to ten decimals. Metrics within a factor have equal weight.
 

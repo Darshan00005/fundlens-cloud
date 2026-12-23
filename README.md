@@ -46,9 +46,9 @@ Open [localhost:8501](http://localhost:8501). The dev container creates the envi
 
 ### Screening a smaller portfolio
 
-Open **Fund Selection** and choose an amount, risk preference, fund count and limits for sector exposure and pairwise overlap. The screen tests 4,725 allocations across 165 groups in 10% steps. It excludes combinations with unresolved archive comparisons from the shortlist. Expand **Screening results and exclusions** to inspect individual outcomes.
+Open **Fund Selection** and choose an amount, risk preference, fund count and limits for sector exposure and pairwise overlap. The screen tests 4,725 allocations across 165 groups in 10% steps using all ten supplied disclosures. Enable **Require archive matches** to limit scoring to the seven independently matched disclosures. Expand **Screening results and exclusions** to inspect individual outcomes and archive status.
 
-Changing the amount scales the rupee allocations. The horizon checks whether a full historical window exists. It does not extrapolate a multi-year record from the available data. The score reflects the chosen priorities and the observed sample. Short histories, selection bias and missing comparable expense ratios limit its use for investment decisions. See [screening methodology](docs/methodology.md#fund-selection).
+Changing the amount scales the rupee allocations. The screen is intended for a one-year investment horizon and scores the full available historical sample. Short histories, selection bias and missing comparable expense ratios limit its use for investment decisions. See [screening methodology](docs/methodology.md#fund-selection).
 
 ### Interpreting the results
 
