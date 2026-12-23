@@ -13,7 +13,8 @@ from src.market import load_market, REFERENCE
 from src.performance import benchmark_comparison, risk, rolling, simulate
 from src.research import HEADERS, display_frame, report
 from src.copilot import panel
-from src.selection import FACTORS, PROFILES, evaluate, explain, screen
+from src.scoring import FACTORS, PROFILES, screen, weight_label
+from src.selection import evaluate, explain
 
 st.set_page_config(page_title="FundLens | Portfolio research", layout="wide")
 st.markdown("""<style>
@@ -115,9 +116,7 @@ def selection_view():
     with st.expander("How the screen works"):
         st.write("Each fund receives at least 10%, in 10% steps. The score combines historical "
                  "percentile ranks across eligible allocations. Only the best passing mix per group appears.")
-        weights = PROFILES[profile]
-        st.write(" · ".join(f"{label} {round(100 * weight / sum(weights), 2):g}%"
-                            for label, weight in zip(FACTORS, weights)))
+        st.write(weight_label(profile))
         st.caption("Risk-adjusted uses Sharpe and Sortino at 0% risk-free. Downside uses volatility and "
                    "maximum drawdown. Diversification uses overlap, industry concentration and stock HHI. "
                    "Consistency measures 63-observation wins against the Axis index fund.")

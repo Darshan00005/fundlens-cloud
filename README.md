@@ -66,7 +66,8 @@ The [methodology](docs/methodology.md) documents the formulas, eligibility rules
 | [streamlit_app.py](streamlit_app.py) | Selects the build and verifies the required files against [SHA-256 pins](preview_hashes.json) before opening the dashboard. |
 | [app.py](app.py) | Manages the portfolio builder, navigation, charts and session state. |
 | [src/exposure.py](src/exposure.py) | Validates the holdings snapshot, aggregates securities and calculates overlap, concentration and stress impacts. |
-| [src/selection.py](src/selection.py) | Evaluates allocation combinations, enforces eligibility rules and scores the remaining candidates. |
+| [src/selection.py](src/selection.py) | Calculates historical and diversification metrics for each allocation. |
+| [src/scoring.py](src/scoring.py) | Ranks allocations, applies selection limits and supplies the weights shown in “How the screen works”. |
 | [src/market.py](src/market.py) and [src/performance.py](src/performance.py) | Load checked market data, align observations, simulate investments and calculate returns and risk. |
 | [src/copilot.py](src/copilot.py) | Routes questions to page guidance, portfolio calculations or general chat. |
 | [src/research.py](src/research.py) | Formats display labels and generates the downloadable HTML report. |

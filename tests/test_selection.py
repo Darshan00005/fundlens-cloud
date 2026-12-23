@@ -11,7 +11,8 @@ from src import copilot
 from src.exposure import breakdown, concentration, overlap, portfolio, snapshot, stocks
 from src.market import REFERENCE, load_market
 from src.performance import risk, rolling, simulate
-from src.selection import PROFILES, evaluate, screen
+from src.scoring import PROFILES, screen
+from src.selection import evaluate
 
 
 class SelectionTests(unittest.TestCase):
@@ -104,6 +105,7 @@ class SelectionTests(unittest.TestCase):
         self.assertIn(f"{top.iloc[0].Score:.1f}/100", answer)
         self.assertIn("Weakest factor", answer)
 
+    @patch("src.selection.PROFILES", {"Balanced": (25, 20, 20, 15, 10)})
     def test_workspace_and_builder_independence(self):
         app = AppTest.from_file(str(Path("streamlit_app.py").resolve()), default_timeout=30).run()
         app.sidebar.number_input[0].set_value(12345).run()
