@@ -10,7 +10,7 @@ from src.performance import validate
 
 FACTORS = ("Risk-adjusted", "Downside", "Diversification", "Consistency", "Excess return")
 PROFILES = {
-    "Balanced": (25, 20, 20, 15, 10),
+    "Balanced": (30, 20, 20, 15, 15),
     "Lower risk": (20, 35, 20, 10, 5),
     "Higher risk": (25, 10, 15, 15, 25),
 }

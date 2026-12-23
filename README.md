@@ -42,7 +42,7 @@ Open [localhost:8501](http://localhost:8501). The dev container creates the envi
 | Overlap | Choose two funds and inspect each common stock’s contribution to both measures. |
 | Performance | Pick any start date from 3 November 2025 through 30 November 2026 for a lump sum or monthly SIP. **Portfolio vs Benchmark** compares growth, drawdowns and risk against the Axis index fund. |
 | Scenarios | Apply a percentage shock to one industry or move capital between funds and inspect the change in allocation. |
-| Fund Selection | Screen two- and three-fund portfolios, inspect the three highest-ranked groups and compare them with the equal-weight portfolio and the Axis index fund. |
+| Fund Selection | Screen two- and three-fund portfolios, inspect the top three allocations and compare their score components. |
 
 ### Screening a smaller portfolio
 

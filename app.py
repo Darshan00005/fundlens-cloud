@@ -100,7 +100,7 @@ def selection_view():
     st.title("Fund Selection")
     st.caption("These rankings are for a one-year investment horizon only.")
     try:
-        universe, baseline, ref, _ = evaluate(
+        universe, _, ref, _ = evaluate(
             h, market["nav"], market["proxy"][REFERENCE], dict(zip(evidence.fund, evidence.evidence)))
     except ValueError as error:
         st.warning(str(error))
@@ -135,22 +135,6 @@ def selection_view():
                                    "Amount (₹)":[capital*w/100 for w in selected.Weights]})
         st.dataframe(allocation, hide_index=True, width="stretch")
         st.write(explain(selected))
-        st.subheader("Against the original ten and the index fund")
-        st.caption(f"{REFERENCE} Direct Growth NAV · Equal initial weights for the ten-fund portfolio. "
-                   "Snapshot concentration and historical returns are measured separately.")
-        bench = risk(ref)
-        reference = {"Return":100*(ref.iloc[-1]/ref.iloc[0]-1), "Excess pp":0,
-                     "Volatility":100*bench["Volatility"], "Drawdown":100*bench["Max drawdown"],
-                     "Sharpe":bench["Sharpe"], "Sortino":bench["Sortino"]}
-        labels = {"Return":"Period return", "Excess pp":"Excess return (pp)",
-                  "Volatility":"Annualized volatility","Drawdown":"Max drawdown",
-                  "Sharpe":"Sharpe", "Sortino":"Sortino", "Win rate":"Rolling win rate",
-                  "Overlap":"Max equity overlap", "Sector weight":"Largest industry", "Top ten":"Top ten stocks"}
-        def column(row):
-            return ["—" if pd.isna(row.get(k)) else f"{row[k]:.2f}" +
-                    ("" if k in ("Sharpe","Sortino","Excess pp") else "%") for k in labels]
-        st.table(pd.DataFrame({f"Rank {choice}":column(selected), "Equal ten":column(baseline),
-                               "Index fund":column(reference)}, index=list(labels.values())))
         with st.expander("Compare score components"):
             factors = leaders[list(FACTORS)].T
             factors.columns = [f"Rank {i+1}" for i in range(len(leaders))]

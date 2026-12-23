@@ -50,13 +50,13 @@ Each component uses percentile ranks across all source-eligible, finite allocati
 
 | Factor | Measures | Balanced | Lower risk | Higher risk |
 | --- | --- | ---: | ---: | ---: |
-| Risk-adjusted | Sharpe and Sortino using a fixed 0% risk-free assumption | 25 | 20 | 25 |
+| Risk-adjusted | Sharpe and Sortino using a fixed 0% risk-free assumption | 30 | 20 | 25 |
 | Downside | Smaller drawdown magnitude and lower annualized volatility | 20 | 35 | 10 |
 | Diversification | Lower maximum pair overlap, largest industry weight and eligible stock HHI | 20 | 20 | 15 |
 | Consistency | Fraction of overlapping 63-session returns exceeding the index fund by more than 1e-12 in fractional return | 15 | 10 | 15 |
-| Excess return | Period return less the index fund return | 10 | 5 | 25 |
+| Excess return | Period return less the index fund return | 15 | 5 | 25 |
 
-The score divides the weighted sum by 90. Comparable expense ratios are unavailable, so no cost score is assigned. Fund costs already affect NAVs. The weights are illustrative preferences. Lower risk is relative to this equity universe. Neither the profiles nor the chosen horizon establish suitability.
+The score divides the weighted sum by the profile's total weight. Balanced weights sum to 100. Lower risk and Higher risk weights each sum to 90. Comparable expense ratios are unavailable, so no cost score is assigned. Fund costs already affect NAVs. The weights are illustrative preferences. Lower risk is relative to this equity universe. Neither the profiles nor the chosen horizon establish suitability.
 
 After applying count and exposure limits, keep the highest scoring allocation per distinct group, then show up to three groups. Ties favor lower volatility, then alphabetical fund tuples and ascending weight tuples. The audit shows the first failed check. Passing allocations can still rank below the shortlist. The overlapping windows are dependent and the screen uses the same short sample to select and evaluate allocations. No out-of-sample performance has been demonstrated.
 

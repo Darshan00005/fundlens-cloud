@@ -58,6 +58,13 @@ class SelectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(self.h, self.nav, self.proxy, {})
 
+    def test_balanced_score_weights(self):
+        _, rows = screen(self.results, None, "Balanced", 20, 25)
+        expected = (0.30 * rows["Risk-adjusted"] + 0.20 * rows["Downside"]
+                    + 0.20 * rows["Diversification"] + 0.15 * rows["Consistency"]
+                    + 0.15 * rows["Excess return"])
+        np.testing.assert_allclose(rows.Score, expected)
+
     def test_direct_reconstruction(self):
         top, _ = screen(self.results, None, "Balanced", 20, 25)
         for _, candidate in top.iterrows():
@@ -103,6 +110,9 @@ class SelectionTests(unittest.TestCase):
         app.sidebar.radio[0].set_value("Fund Selection").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("2,423 passed across 95 groups" in m.value for m in app.markdown))
+        self.assertFalse(any("Against the original ten" in h.value for h in app.subheader))
+        self.assertFalse(any("Equal ten" in table.value.columns for table in app.table))
+        self.assertTrue(any(e.label == "Compare score components" for e in app.expander))
         self.assertFalse(app.sidebar.checkbox)
         visible = "\n".join(item.value for item in [*app.caption, *app.markdown])
         for removed in ("All ten supplied disclosures", "Screens all ten funds",
