@@ -115,6 +115,9 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(any(e.label == "Compare score components" for e in app.expander))
         self.assertFalse(app.sidebar.checkbox)
         visible = "\n".join(item.value for item in [*app.caption, *app.markdown])
+        self.assertIn("Risk-adjusted 30% · Downside 20% · Diversification 20% · Consistency 15% · Excess return 15%", visible)
+        self.assertNotIn("Costs are unscored", visible)
+        self.assertNotIn("Scores are relative", visible)
         for removed in ("All ten supplied disclosures", "Screens all ten funds",
                         "Pending independent comparison", "Other files matched by bytes",
                         "Check current costs", "when archive matches are required"):

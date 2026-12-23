@@ -115,12 +115,12 @@ def selection_view():
     with st.expander("How the screen works"):
         st.write("Each fund receives at least 10%, in 10% steps. The score combines historical "
                  "percentile ranks across eligible allocations. Only the best passing mix per group appears.")
-        st.write(" · ".join(f"{label} {weight/sum(PROFILES[profile]):.1%}"
-                            for label, weight in zip(FACTORS, PROFILES[profile])))
+        weights = PROFILES[profile]
+        st.write(" · ".join(f"{label} {round(100 * weight / sum(weights), 2):g}%"
+                            for label, weight in zip(FACTORS, weights)))
         st.caption("Risk-adjusted uses Sharpe and Sortino at 0% risk-free. Downside uses volatility and "
                    "maximum drawdown. Diversification uses overlap, industry concentration and stock HHI. "
-                   "Consistency measures 63-observation wins against the Axis index fund. Costs are unscored "
-                   "because comparable expense ratios are unavailable. Scores are relative, not probabilities.")
+                   "Consistency measures 63-observation wins against the Axis index fund.")
     if leaders.empty:
         st.warning("No allocation passed. Review the exclusions below or change the limits.")
     else:
